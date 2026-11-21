@@ -19,7 +19,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from dataset_utils import find_pairs  # noqa: E402
 from evaluation import iou, prf_from_counts  # noqa: E402
 from module_detection import extract_bounding_boxes  # noqa: E402
-from module_preprocess import binarize_difference  # noqa: E402
+from module_preprocess import binarize_difference, difference_map  # noqa: E402
 
 PASSED = 0
 
@@ -54,6 +54,37 @@ def test_binarize_respects_valid():
     mask = binarize_difference(diff, border=0, valid=valid)
     assert mask[valid == 0].max(initial=0) == 0, "con pixel ngoai vung hop le"
     assert mask[80:120, 80:120].any(), "blob trong vung hop le bi xoa mat"
+
+
+def test_binarize_trace_matches_output():
+    rng = np.random.default_rng(2)
+    diff = rng.integers(0, 256, size=(60, 80), dtype=np.uint8)
+    plain = binarize_difference(diff, border=0)
+    trace = {}
+    traced = binarize_difference(diff, border=0, trace=trace)
+    assert np.array_equal(plain, traced), "trace lam thay doi mask dau ra"
+    for key in ("otsu_value", "threshold_value", "binary",
+                "after_border", "after_open"):
+        assert key in trace, f"trace thieu khoa {key!r}"
+
+
+def test_difference_map_trace_matches_output():
+    rng = np.random.default_rng(1)
+    template = rng.integers(0, 256, size=(80, 90, 3), dtype=np.uint8)
+    test = template.copy()
+    test[30:36, 40:46] = 255          # mot dom sang de diff khac 0
+    plain, _ = difference_map(template, test)
+    trace = {}
+    traced, _ = difference_map(template, test, trace=trace)
+    assert np.array_equal(plain, traced), "trace lam thay doi diff dau ra"
+    expected = {
+        "gray_template", "gray_test", "clahe_template", "clahe_test",
+        "blur_template", "blur_test", "erode", "dilate",
+        "brighter", "darker", "diff",
+    }
+    missing = expected - set(trace)
+    assert not missing, f"trace thieu khoa {sorted(missing)}"
+    assert np.array_equal(trace["diff"], plain), "trace['diff'] khac dau ra"
 
 
 def test_iou():
@@ -100,6 +131,8 @@ def main() -> int:
     cases = [
         ("binarize_difference: shape/dtype/gia tri", test_binarize_shape_dtype),
         ("binarize_difference: ton trong mask valid", test_binarize_respects_valid),
+        ("binarize_difference: trace khong doi dau ra", test_binarize_trace_matches_output),
+        ("difference_map: trace khong doi dau ra", test_difference_map_trace_matches_output),
         ("iou: box voi chinh no va box roi nhau", test_iou),
         ("prf_from_counts: so hoc", test_prf_from_counts),
         ("extract_bounding_boxes: min_area", test_extract_bounding_boxes_min_area),

@@ -554,19 +554,35 @@ def gaussian_blur(gray: np.ndarray, ksize: int = 3) -> np.ndarray:
 def difference_map(
         img_template: np.ndarray,
         img_test_aligned: np.ndarray,
-        blur_ksize: int = 3):
+        blur_ksize: int = 3,
+        trace: "dict | None" = None):
     """Buoc lam mo + tru vi sai co dung sai vi tri (±2 px).
 
     Tra ve (diff, time_blur_ms). `diff` la ban do vi sai CHUA nhi phan,
     dung de do SNR hoac truc quan hoa. Thi nghiem kernel goi ham nay roi
     tu nhi phan bang `binarize_difference`.
+
+    `trace`: dict tuy chon de notebook/bao cao lay anh trung gian. Khi truyen
+    vao, ham dien cac khoa: gray_template, gray_test, clahe_template,
+    clahe_test, blur_template, blur_test, erode, dilate, brighter, darker, diff.
+    Mac dinh None => khong copy, ket qua va thoi gian nhu cu.
     """
     if img_template is None or img_test_aligned is None:
         raise ValueError("Anh dau vao khong hop le.")
 
     # Gray + CLAHE: phương án thắng trong khảo sát RGB → Binary.
-    gray_template = _gray_clahe(img_template)
-    gray_test = _gray_clahe(img_test_aligned)
+    # Tach gray truoc CLAHE de `trace` co the hien thi ca hai buoc.
+    gray_template = _to_gray(img_template, "Anh template")
+    gray_test = _to_gray(img_test_aligned, "Anh test aligned")
+    if trace is not None:
+        trace["gray_template"] = gray_template
+        trace["gray_test"] = gray_test
+
+    gray_template = _gray_clahe(gray_template)
+    gray_test = _gray_clahe(gray_test)
+    if trace is not None:
+        trace["clahe_template"] = gray_template
+        trace["clahe_test"] = gray_test
 
     if gray_template.shape != gray_test.shape:
         raise ValueError("Kich thuoc template khong giong nhau")
@@ -579,6 +595,9 @@ def difference_map(
     blur_template = gaussian_blur(gray_template, blur_ksize)
     blur_test = gaussian_blur(gray_test, blur_ksize)
     blur_ms = (time.perf_counter() - start) * 1000.0
+    if trace is not None:
+        trace["blur_template"] = blur_template
+        trace["blur_test"] = blur_test
 
     kernel = np.ones((5, 5), np.uint8)
     template_eroded = cv2.erode(blur_template, kernel)
@@ -588,6 +607,12 @@ def difference_map(
     test_darker = cv2.subtract(template_eroded, blur_test)  # lỗi short, spur,...
 
     diff = cv2.max(test_brighter, test_darker)
+    if trace is not None:
+        trace["erode"] = template_eroded
+        trace["dilate"] = template_dilated
+        trace["brighter"] = test_brighter
+        trace["darker"] = test_darker
+        trace["diff"] = diff
     return diff, blur_ms
 
 
@@ -597,7 +622,8 @@ def binarize_difference(
         threshold_floor: int = DEFAULT_THRESHOLD_FLOOR,
         open_ksize: int = DEFAULT_OPEN_KSIZE,
         hysteresis_low: "float | None" = DEFAULT_HYSTERESIS_LOW,
-        valid: "np.ndarray | None" = None) -> np.ndarray:
+        valid: "np.ndarray | None" = None,
+        trace: "dict | None" = None) -> np.ndarray:
     """Otsu + nguong san + bo vien + morphology opening.
 
     threshold_floor : nguong = max(Otsu, threshold_floor)
@@ -611,6 +637,9 @@ def binarize_difference(
                       bi dat 0 truoc khi loc nhieu. Bat buoc khi anh test da bi
                       warp (xoay/dich), neu khong dai bien den se day nguong
                       Otsu len va xoa mat loi manh (CODE_REVIEW.md muc 2.3).
+    trace           : dict tuy chon de notebook/bao cao lay so lieu trung gian.
+                      Khi truyen vao, dien cac khoa: otsu_value, threshold_value,
+                      binary, after_border, after_open. Mac dinh None => khong copy.
     """
     if diff is None or diff.size == 0:
         raise ValueError("Ban do vi sai rong.")
@@ -638,12 +667,17 @@ def binarize_difference(
         cv2.THRESH_BINARY + cv2.THRESH_OTSU
     )
     threshold_value = max(int(otsu_val), int(threshold_floor))
+    if trace is not None:
+        trace["otsu_value"] = int(otsu_val)
+        trace["threshold_value"] = threshold_value
 
     _, diff_binary = cv2.threshold(
         diff, threshold_value, 255, cv2.THRESH_BINARY
     )
     if region is not None:
         diff_binary[~region] = 0
+    if trace is not None:
+        trace["binary"] = diff_binary.copy()
 
     if hysteresis_low is not None and 0 < hysteresis_low < 1:
         low_value = max(1, int(threshold_value * hysteresis_low))
@@ -663,11 +697,18 @@ def binarize_difference(
         diff_binary[-border:, :] = 0
         diff_binary[:, :border] = 0
         diff_binary[:, -border:] = 0
+    if trace is not None:
+        trace["after_border"] = diff_binary.copy()
 
     # Khử nhiễu bằng morphology opening
     if open_ksize and open_ksize > 1:
         clean_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (open_ksize, open_ksize))
-        return cv2.morphologyEx(diff_binary, cv2.MORPH_OPEN, clean_kernel)
+        cleaned = cv2.morphologyEx(diff_binary, cv2.MORPH_OPEN, clean_kernel)
+        if trace is not None:
+            trace["after_open"] = cleaned
+        return cleaned
+    if trace is not None:
+        trace["after_open"] = diff_binary
     return diff_binary
 
 

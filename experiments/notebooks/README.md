@@ -9,6 +9,7 @@ số liệu chính thức: số chính thức luôn đọc từ CSV trong `exper
 | 2 | `feature_matching.ipynb` | Vì sao chọn ORB thay vì SIFT/AKAZE? | `summary.csv`, `per_pair.csv` | ~40 s |
 | 3 | `detection_params.ipynb` | Vì sao chốt `floor20_open2` và chấp nhận đánh đổi gì? | `detection_params_summary.csv` | ~20 s |
 | 4 | `classification.ipynb` | Vì sao Random Forest, và vì sao báo cáo 7 lớp lẫn 6 lớp? | `classifier_dataset.csv`, `classify_results*.csv` | ~20 s |
+| 5 | `pipeline_steps.ipynb` | Từng bước B1–B8 (CLAHE → blur → diff → mask → box) trông thế nào? | Demo 1 cặp, không dùng CSV | ~10 s |
 
 ## Cách chạy
 
