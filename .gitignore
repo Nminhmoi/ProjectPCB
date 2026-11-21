@@ -31,6 +31,9 @@ experiments/alignment_check*.csv
 experiments/charts/detection_params.png
 experiments/detection_params_state.pkl
 
+# Model RF xuat ra tu exp_classify.py (sinh lai duoc; phan hoc may da dong bang)
+model_classifier.rtrees.xml
+
 # ===== IDE / OS =====
 .vscode/
 .idea/
