@@ -2,12 +2,12 @@
 
 ---
 
-## 1. TIẾP THU VÀ GIẢI QUYẾT CÁC GÓP Ý TỪ THẦY (BUỔI 1)
+## 1. TIẾP THU VÀ GIẢI QUYẾT CÁC GÓP Ý TỪ THẦY (BUỔI 2)
 
 | STT | Vấn đề / Câu hỏi của Thầy | Hướng giải quyết & Minh chứng của Nhóm |
 | :---: | :--- | :--- |
 | **1** | Đánh giá chỉ số các phương pháp khác nhau, giải thích tại sao dùng ORB mà không dùng SIFT? | Xây dựng script benchmark đối sánh **ORB vs SIFT vs AKAZE** đo đạc định lượng: thời gian thực thi (ms), số lượng inlier, sai số tái chiếu (reprojection error). |
-| **2** | Tại sao lại dùng `max_features = 2000`, có số liệu chứng minh không? | Thực hiện khảo sát tham số (Ablation Study) trên dải 500 đến 10.000 điểm đặc trưng, đo sai số góc (corner error) và F1 phát hiện lỗi trên cả 693 cặp để chỉ ra 2000 là điểm cân bằng tốc độ/độ chính xác. |
+| **2** | Tại sao lại dùng `max_features = 2000`, có số liệu chứng minh không? | Thực hiện khảo sát tham số trên dải 500 đến 10.000 điểm đặc trưng, đo sai số góc (corner error) và F1 phát hiện lỗi trên cả 693 cặp để chỉ ra 2000 là điểm cân bằng tốc độ/độ chính xác. |
 | **3** | Dữ liệu đầu vào: Xử lý đối với ảnh màu (chụp bằng camera công nghiệp) $\rightarrow$ chuyển sang ảnh nhị phân? | Chuyển đổi toàn bộ sang dataset ảnh màu công nghiệp **PKU-Market-PCB**, áp dụng kỹ thuật tách không gian màu (HSV/Lab) kết hợp cân bằng sáng CLAHE để khử phản quang kim loại. |
 | **4** | Chạy xong phải có trực quan hóa (visual lines) các kết quả, sau khi homography khớp như thế nào? | Bổ sung 2 hình thức trực quan hóa: ảnh vẽ đường nối cặp đặc trưng (`drawMatches`) và ảnh bàn cờ (`checkerboard composite`) kiểm tra độ khít của đường mạch. |
 | **5** | Làm mờ tại sao dùng 3x3, có dùng 5x5 hay 6x6 được không? Nêu điểm tối ưu? | Chứng minh cơ sở toán học (kernel phải lẻ để có tâm đối xứng) và thực nghiệm chỉ ra kernel 3x3 bảo toàn vết lỗi vi mô (micro-defects) tốt hơn kernel 5x5. |
@@ -15,10 +15,12 @@
 
 ---
 
-## 2. KẾT QUẢ THỰC NGHIỆM ĐỐI SÁNH KHOA HỌC (BENCHMARKING)
+## 2. KẾT QUẢ THỰC NGHIỆM ĐỐI SÁNH
 
 ### 2.1. Đối sánh bộ dò đặc trưng: ORB vs. SIFT
 Thực nghiệm trên toàn bộ **693 cặp ảnh màu** của PKU-Market-PCB, dùng chung một pipeline căn chỉnh (`module_preprocess.align_images_with_stats`), `max_features = 2000`. Mỗi ảnh test được nắn lệch giả lập ngẫu nhiên (±3°, ±40 px, ±3%) để đo đúng sai số của phép căn chỉnh; phát hiện lỗi được đo trên ảnh gốc đã căn chỉnh lại.
+
+> **Điều kiện đo:** bảng này dùng cấu hình phát hiện **cũ** (`floor 30 / open 3 / min_area 20`). Cấu hình chốt ngày 17/11 (`floor 20 / open 2`) có số ở §5.6; các số dưới đây sẽ được chạy lại trước báo cáo cuối.
 
 | Bộ dò đặc trưng | Thời gian căn chỉnh (ms) | Keypoints | Matches | Inliers RANSAC (%) | Reprojection Error (px) | Corner Error trung vị / p95 (px) | Recall | Precision | F1 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -30,14 +32,16 @@ Thực nghiệm trên toàn bộ **693 cặp ảnh màu** của PKU-Market-PCB, 
 > - ORB nhanh gấp **6.4 lần** SIFT và **8.9 lần** AKAZE nhờ bộ mô tả nhị phân (Binary Descriptor) và khoảng cách Hamming, phù hợp yêu cầu thời gian thực của camera công nghiệp.  
 > - SIFT và AKAZE chính xác hơn: sai số góc trung vị **0.035 px** (SIFT) và **0.049 px** (AKAZE) so với **0.280 px** của ORB; số cặp có sai số góc > 1 px là 3–4/693 so với 30/693 (ORB).  
 > - Chất lượng phát hiện lỗi cuối cùng gần như tương đương (F1 0.9752 / 0.9752 / 0.9723) vì bước trừ vi sai có dung sai vị trí ±2 px.  
-> - Cả ba đều có chung 3 cặp ngoại lai (cao nhất 47 px, cùng cặp `06_spur_08`) — lỗi này không phụ thuộc bộ dò mà do kiểm tra homography quá lỏng, cần siết ngưỡng ở bước sau.  
+> - Cả ba bộ dò đều cho cùng một bộ 3 cặp **lệch sẵn** so với template (`06_spur_08` 47 px, `04_spurious_copper_11` 28 px, `06_spurious_copper_04` 7 px). Kiểm chứng bằng NCC sau warp: H của ORB khớp nội dung ảnh (0,996–0,999), nên đây là **dữ liệu bất thường**, không phải căn chỉnh sai. Thước đo corner cũ (so với `H_true_inv`) mới là cái sai; sau khi đổi mốc sang `H_pre @ H_true_inv`, 3 cặp này còn 0,23–0,53 px (`CODE_REVIEW.md` §6.2).  
 > - **Chọn ORB làm mặc định** vì tốc độ nhanh nhất trong khi F1 chỉ thấp hơn 0.003; SIFT/AKAZE để dành cho chế độ "độ chính xác cao". AKAZE không có lợi thế tốc độ so với SIFT trên ảnh độ phân giải cao.  
 > - Cấu hình AKAZE: `max_features` chỉ là **cắt bớt sau khi detect** (AKAZE không có tham số `nfeatures`). AKAZE cần `opencv-contrib-python`; kết quả lưu riêng tại `experiments/akaze/`.
 
 ---
 
-### 2.2. Khảo sát tham số `max_features = 2000` (Ablation Study)
+### 2.2. Khảo sát tham số `max_features = 2000` 
 Khảo sát ảnh hưởng của số lượng đặc trưng tối đa lên sai số căn chỉnh và thời gian thực thi trên **693 cặp ảnh** (mỗi giá trị chạy 1 lần/cặp; thời gian lấy trung vị để loại nhiễu hệ thống):
+
+> **Điều kiện đo:** cùng cấu hình phát hiện cũ như §2.1 (chỉ khác `max_features`), nên cũng phải chạy lại cùng đợt.
 
 ![Biểu đồ khảo sát max_features](experiments/charts/max_features_study.png)
 
@@ -51,11 +55,11 @@ Khảo sát ảnh hưởng của số lượng đặc trưng tối đa lên sai 
 | 10000 | 9432 | 6403 | 4817 | 0.667 | **0.238** | 0.825 | **17** | 377.3 | **0.9750** |
 
 * **Phân tích số liệu:**
-  * Sai số tái chiếu gần như không đổi (~0.66 px) ở mọi mức, vì RANSAC đã lọc inlier trước khi tính. Chỉ số phản ánh đúng chất lượng căn chỉnh là **sai số góc** — giảm từ 0.410 px (500) xuống 0.239 px (10.000).
+  * Sai số tái chiếu gần như không đổi (~0.66 px) ở mọi mức, vì RANSAC đã lọc inlier trước khi tính. Chỉ số phản ánh đúng chất lượng căn chỉnh là **sai số góc** — giảm từ 0.410 px (500) xuống 0.238 px (10.000).
   * Từ 500 → 2000: sai số góc giảm mạnh (0.410 → 0.280), số cặp lỗi > 1 px giảm từ 64 xuống 30, thời gian chỉ tăng 17 ms.
-  * Từ 3000 trở lên: lợi ích bão hòa (0.266 → 0.239 px, F1 +0.002) nhưng thời gian tăng 1.4–3.0 lần (124 → 377 ms).
+  * Từ 3000 trở lên: lợi ích bão hòa (0.266 → 0.238 px, F1 +0.002) nhưng thời gian tăng 1.4–3.0 lần (124 → 377 ms).
   * Có 3 cặp ngoại lai giống nhau ở **mọi** mức (`06_spur_08` ~47 px, `04_spurious_copper_11` ~28 px), nên không thể sửa bằng cách tăng `max_features`; cần siết kiểm tra homography.
-* **Kết luận:** Lựa chọn `max_features = 2000` — sai số góc 0.280 px (đạt chuẩn < 1.5 px), F1 0.9668, thời gian căn chỉnh 107 ms. Đây là điểm cân bằng Pareto: tăng lên 5000 chỉ cải thiện 0.037 px nhưng chậm hơn 1.6 lần; nếu ưu tiên độ chính xác có thể dùng 3000–5000.
+* **Kết luận:** Lựa chọn `max_features = 2000` — sai số góc 0.280 px (đạt chuẩn < 1.5 px), F1 0.9723, thời gian căn chỉnh 107 ms. Đây là điểm cân bằng Pareto: tăng lên 5000 chỉ cải thiện 0.037 px nhưng chậm hơn 1.6 lần; nếu ưu tiên độ chính xác có thể dùng 3000–5000.
 
 ---
 
@@ -159,127 +163,5 @@ Chạy `py -3.14 experiments/exp_rgb2binary.py`, đo trung bình trên 693 cặp
 | #1 | (538, 936, 608, 998) | (573, 961, 10, 13) |
 | #2 | (763, 1136, 828, 1201) | (787, 1164, 15, 12) |
 | #3 | (2300, 1101, 2355, 1143) | (2316, 1116, 12, 10) |
-
-> **Ghi chú:** bounding box của pipeline bám vào phần lõi vi sai có độ tương phản mạnh nên nhỏ hơn nhãn GT (GT bao trọn cả vùng lỗi). Kết quả này phù hợp để định vị lỗi; bước đánh giá IoU/Recall đầy đủ sẽ được thực hiện ở Giai đoạn 3.
-
 * **Kết quả bóc tách:** Toàn bộ đốm khuyết tật được khoanh vùng Bounding Box và cắt tự động vào thư mục `crops/`; ảnh kết quả lưu tại `results/result_<mã>.jpg`.
 
----
-
-## 4. HƯỚNG TRIỂN KHAI TIẾP THEO (PHÂN LOẠI MACHINE LEARNING TRUYỀN THỐNG)
-* **Trích xuất đặc trưng hình thái đốm lỗi (OpenCV):**
-  * Đặc trưng hình học: Diện tích, Chu vi, Tỷ lệ khung (Aspect Ratio), Độ lồi/Độ đặc (Solidity, Extent).
-  * Đặc trưng bất biến: 7 mô-men Hu (Hu Moments) để nhận diện hình dạng bất biến với phép xoay và tỷ lệ.
-  * Đặc trưng kết cấu: Histogram of Oriented Gradients (HOG) cho biên cạnh khuyết tật.
-* **Huấn luyện mô hình:** Sử dụng **SVM (Support Vector Machine)** hoặc **Random Forest** phân loại vào đúng 6 nhóm khuyết tật IPC-A-600.
-* **Xây dựng Giao diện người dùng (GUI Demo):** Ứng dụng Desktop bấm nút nạp ảnh và hiển thị kết quả kiểm tra trực quan.
-
----
-
-## 5. KẾT QUẢ PHÂN LOẠI KHUYẾT TẬT (GIAI ĐOẠN 3)
-
-Mục 4 là hướng triển khai; mục này là kết quả đã thực hiện. Mọi số liệu đều sinh bằng script, không nhập tay:
-
-| Script | Vai trò | Đầu ra |
-| :--- | :--- | :--- |
-| `experiments/build_classifier_dataset.py` | Chạy pipeline trên 693 cặp, ghép blob ↔ GT | `experiments/classifier_dataset.csv` |
-| `experiments/exp_classify.py` | Huấn luyện + đánh giá SVM/RF theo `pair_id` | `model_classifier.pkl`, `classify_results*.csv`, `charts/confusion_matrix.png` |
-| `experiments/verify_defaults.py` | Tái lập bảng tham số phát hiện đã chốt | So khớp `detection_params_summary.csv` |
-
-### 5.1. Bộ dữ liệu huấn luyện
-
-* **693/693 cặp** chạy được (không cặp nào căn chỉnh thất bại).
-* **3.078 blob** phát hiện; **3.024 blob khớp Ground Truth (98,2%)**, còn **54 blob (1,8%)** không khớp → gán nhãn `background`.
-* Nhãn của mỗi blob lấy từ `class_name` của cặp ảnh (PKU-Market-PCB: mỗi ảnh chỉ chứa một loại khuyết tật).
-* Ghép blob ↔ GT: tâm blob nằm trong hộp GT, hoặc IoU ≥ 0,1 (IoU thấp vì bbox pipeline khoanh phần lõi vi sai, nhỏ hơn hộp GT).
-
-| Lớp | Số blob | Tỷ lệ |
-| :--- | ---: | ---: |
-| Missing_hole | 497 | 16,1% |
-| Mouse_bite | 497 | 16,1% |
-| Open_circuit | 497 | 16,1% |
-| Short | 535 | 17,4% |
-| Spur | 492 | 16,0% |
-| Spurious_copper | 506 | 16,4% |
-| `background` | 54 | 1,8% |
-| **Tổng** | **3.078** | 100% |
-
-### 5.2. Vector đặc trưng (14 chiều, `module_classification.py: extract_features`)
-
-| Nhóm | Đặc trưng |
-| :--- | :--- |
-| Hình học | `area` (số pixel), `perimeter`, `aspect` (minAreaRect), `extent`, `solidity`, `circularity` |
-| Bất biến hình dạng | 7 mô-men Hu, lấy log-scale có dấu `-sign(h)·log10(|h|)` để nén dải động |
-| Cường độ | `mean_diff`: độ xám trung bình trong blob (lỗi sáng/tối khác nhau) |
-
-### 5.3. Cách huấn luyện và đánh giá
-
-* **Chia train/test theo `pair_id`** (GroupKFold 5 fold): mọi blob của một ảnh chỉ nằm ở một phía, tránh rò rỉ dữ liệu do các blob cùng ảnh rất giống nhau. Đây là điểm khác biệt so với chia ngẫu nhiên theo dòng.
-* Chuẩn hoá z-score (mean/std tính trên tập train của từng fold), **không** oversample (thử oversample cho kết quả thấp hơn).
-* Hai họ mô hình, đều dùng `cv2.ml` (không deep learning): **SVM RBF** (C = 1, 10, 100) và **Random Forest** (60 cây, độ sâu ≤ 12/20).
-* Chỉ số: precision / recall / F1 từng lớp (out-of-fold), F1 macro, accuracy, ma trận nhầm lẫn.
-
-### 5.4. Kết quả
-
-**7 lớp (có `background`)** — chọn RF độ sâu 20, 60 cây:
-
-| Lớp | support | precision | recall | F1 |
-| :--- | ---: | ---: | ---: | ---: |
-| Missing_hole | 497 | 0,992 | 0,986 | **0,989** |
-| Mouse_bite | 497 | 0,909 | 0,964 | **0,936** |
-| Open_circuit | 497 | 0,939 | 0,934 | **0,936** |
-| Short | 535 | 0,900 | 0,938 | **0,919** |
-| Spurious_copper | 506 | 0,951 | 0,889 | **0,919** |
-| Spur | 492 | 0,842 | 0,911 | **0,875** |
-| `background` | 54 | – | 0,000 | **0,000** |
-| **Macro F1 / Accuracy** | | | | **0,796 / 0,920** |
-
-**6 lớp (bỏ `background`)** — cùng cấu hình RF:
-
-| Lớp | Missing_hole | Mouse_bite | Open_circuit | Short | Spur | Spurious_copper | Macro F1 |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| F1 | 0,990 | 0,949 | 0,943 | 0,926 | 0,883 | 0,924 | **0,936** |
-| Accuracy | | | | | | | **0,936** |
-
-**So sánh mô hình** (`experiments/classify_results.csv`):
-
-| Mô hình | Macro F1 (7 lớp) | Accuracy (7 lớp) | Macro F1 (6 lớp) | Accuracy (6 lớp) |
-| :--- | ---: | ---: | ---: | ---: |
-| SVM RBF, C = 100 (tốt nhất của SVM) | 0,562 | 0,659 | 0,690 | 0,698 |
-| **Random Forest, 60 cây, sâu ≤ 20** | **0,796** | **0,920** | **0,936** | **0,936** |
-
-* Độ ổn định: chạy lại với `--seed 1/2` cho macro F1 0,795–0,799 (7 lớp) và 0,934–0,939 (6 lớp), độ lệch chuẩn giữa 5 fold ≤ 0,01 → kết quả không phụ thuộc cách chia.
-* Ma trận nhầm lẫn: `experiments/charts/confusion_matrix.png` (7 lớp) và `experiments/charts/6cls/confusion_matrix.png` (6 lớp).
-* Nhầm lẫn chính: `Spur` ↔ `Short` (28 + 14 blob) và `Spurious_copper` ↔ `Spur` (41 blob) — các lớp này có hình dạng gai/đồng thừa rất giống nhau ở độ phân giải của PKU.
-
-### 5.5. Hạn chế phải nêu trung thực
-
-1. **`background` không học được**: chỉ 54 blob (1,8%), recall = 0 trên dữ liệu chưa thấy — model **không bao giờ** dự đoán `background`. Nghĩa là bbox rác vẫn bị gán một nhãn lỗi. Không được viết "hệ thống loại được báo động giả"; chỉ nói phân loại 6 lớp lỗi.
-2. Macro F1 7 lớp (0,796) bị kéo xuống bởi lớp `background`; vì vậy báo cáo **cả hai** bộ số, và nêu rõ 0,936 là con số của bài toán 6 lớp.
-3. **Số F1 ở mục 2.1** (ORB 0,9723 / SIFT 0,9752 / AKAZE 0,9752) đo bằng tham số phát hiện **cũ** (`floor 30 / open 3`). Sau khi chốt tham số mới (mục 5.6), các số này cần chạy lại `experiments/exp_feature_matching.py` nếu muốn dẫn trong báo cáo cuối.
-
-### 5.6. Chốt tham số phát hiện (nhóm quyết định 17/11)
-
-Trên lưới 60 cấu hình × 693 cặp × 2 điều kiện (`clean` = ảnh gốc, `resample` = ảnh nắn lệch rồi căn lại), nhóm chọn `floor20_open2_single_area20`. Recall **không phải nút thắt**: cả 120 dòng của lưới đều ≥ 0,9655, nên mốc 0,95 chỉ là ngưỡng sàn. Lý do chọn thật là: **0 cặp sót toàn bộ** (cấu hình cũ sót 3 cặp), recall lớp yếu `Spur`/`Spurious_copper` tăng từ 0,943/0,930 lên 0,989/0,986, và F1 cao nhất lưới:
-
-| Điều kiện | F1 | Precision | Recall | Đốm giả/ảnh | Cặp sót toàn bộ |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| clean — cấu hình cũ (floor 30/open 3) | 0,9764 | 0,9824 | 0,9705 | 0,076 | 3 |
-| clean — **cấu hình chốt (floor 20/open 2)** | **0,9895** | 0,9828 | **0,9963** | 0,076 | **0** |
-| resample — cấu hình cũ | 0,9744 | 0,9836 | 0,9655 | 0,071 | 3 |
-| resample — **cấu hình chốt** | **0,9885** | 0,9822 | **0,9949** | 0,079 | **0** |
-
-* Đánh đổi đã chấp nhận: precision resample −0,0014 (≈ 4 dự đoán sai thêm trên ~3.000) để lấy +0,029 recall và **hết 3 cặp sót toàn bộ** (`01_spur_04`, `04_spurious_copper_05`, `01_mouse_bite_19`).
-* `experiments/verify_defaults.py` chạy lại đúng cấu hình này trên 693 cặp × 2 điều kiện và khớp từng chỉ số với `experiments/detection_params_summary.csv` → chốt chặn hồi quy.
-* **Không cấu hình nào trong 60 cấu hình đạt trọn KPI nhóm chốt** (`recall ≥ 0,95` và `false_blobs ≤ 0,05 đốm/ảnh`, mục tiêu nội bộ). Recall thì cấu hình nào cũng qua (thấp nhất 0,9655); nút thắt duy nhất là đốm giả: thấp nhất 0,0707 (≈ 49 đốm/693 ảnh). Cấu hình chốt có 0,076 đốm giả/ảnh, tức khoảng **53 khung thừa trên 693 ảnh** (≈ 1 khung mỗi 13 ảnh, tương ứng precision 0,982). Ghi rõ khi báo cáo, không được viết "đạt KPI".
-* Các chỉ số trên dùng tiêu chí **"chạm nhau", dung sai 5 px**, không phải IoU. Nếu đo khắt khe hơn bằng F1@IoU0,5 thì chỉ còn 0,0073 (`clean`) / 0,0066 (`resample`) — bbox pipeline chỉ khoanh phần lõi vi sai lớn nhất của mỗi đốm chứ không phủ hết vùng GT (ví dụ `01_spur_04`: GT 43×36 px, dự đoán 12×2 px → IoU 0,016; GT trung vị 64×63 px). Đây là hạn chế đã biết của cách khoanh bbox, hướng khắc phục để sau; không giấu số và không dùng IoU làm tiêu chí chốt lần này.
-
-### 5.7. Kiểm tra hợp đồng API (không phải kiểm thử chất lượng)
-
-`tests/test_contracts.py` chạy ~1 giây, không cần ảnh thật: chỉ kiểm tra *hợp đồng API* — shape/dtype mask nhị phân, tôn trọng mask vùng hợp lệ, IoU, công thức precision/recall/F1, ngưỡng `min_area`, đếm cặp trong manifest. **Không** đo chất lượng phát hiện hay phân loại.
-
-```
-python tests/test_contracts.py     ->  6 PASS, 0 SKIP, 0 FAIL
-```
-
-Đây là lưới an toàn hồi quy, không phải bằng chứng chất lượng. Nó từng bắt được một ca biên thật: `binarize_difference(border=0)` xoá sạch mask vì `diff_binary[-0:, :]` tương đương cả ảnh (production dùng `border=8` nên số liệu 693 cặp không đổi). Chất lượng mô hình đo bằng bộ 693 cặp cố định và `verify_defaults.py`, lưu CSV để tái lập.
