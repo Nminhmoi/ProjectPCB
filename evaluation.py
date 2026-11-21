@@ -86,6 +86,33 @@ def match_iou(pred: Sequence[Box], gt: Sequence[Box], threshold: float) -> int:
     return tp
 
 
+def project_boxes(boxes: Sequence[Box], H: np.ndarray,
+                  shape: Optional[Sequence[int]] = None) -> List[Tuple[float, float, float, float]]:
+    """Chieu bbox (x, y, w, h) qua homography, tra ve bbox bao truc.
+
+    Nhan GT dang o toa do anh test; H la test -> template (nhu `stats["H"]`
+    cua `align_images_with_stats`). Box xoay sau khi chieu duoc thay bang hop
+    bao truc de dung voi cac ham `iou` / `boxes_touch` hien co.
+
+    `shape` = (h, w) cua template: cat box ra ngoai bien anh.
+    """
+    if not boxes:
+        return []
+    out: List[Tuple[float, float, float, float]] = []
+    H = np.asarray(H, dtype=np.float64)
+    for x, y, w, h in boxes:
+        corners = np.float32([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]).reshape(-1, 1, 2)
+        pts = cv2.perspectiveTransform(corners, H).reshape(-1, 2)
+        x0, y0 = float(pts[:, 0].min()), float(pts[:, 1].min())
+        x1, y1 = float(pts[:, 0].max()), float(pts[:, 1].max())
+        if shape is not None:
+            sh, sw = int(shape[0]), int(shape[1])
+            x0, y0 = max(0.0, x0), max(0.0, y0)
+            x1, y1 = min(float(sw), x1), min(float(sh), y1)
+        out.append((x0, y0, max(0.0, x1 - x0), max(0.0, y1 - y0)))
+    return out
+
+
 def detection_counts(pred: Sequence[Box], gt: Sequence[Box],
                      iou_thresholds: Iterable[float] = IOU_THRESHOLDS,
                      tol: int = 5) -> Dict[str, int]:

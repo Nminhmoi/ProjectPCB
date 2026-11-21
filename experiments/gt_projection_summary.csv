@@ -1,0 +1,3 @@
+﻿condition,n_gt,n_pred,align_failed,recall_touch5_raw,precision_touch5_raw,recall_touch5,precision_touch5,recall_center,precision_center,recall_iou10,precision_iou10,recall_iou50,precision_iou50,missed_center
+clean,2953,3078,0,2942,3025,2945,3028,2945,3028,2072,2072,22,22,8
+resample,2953,3089,0,2938,3034,2941,3037,2941,3037,2093,2093,20,20,12
