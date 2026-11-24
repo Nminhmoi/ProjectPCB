@@ -1,4 +1,4 @@
-"""Kiem thu hop dong API + toan ven du lieu (viec #11, TASKS_NOW.md muc 6).
+"""Kiem thu hop dong API + toan ven du lieu.
 
 Chi assert nhung gi chac chan dung, khong phu thuoc du lieu that. Chay ~2 giay:
 
