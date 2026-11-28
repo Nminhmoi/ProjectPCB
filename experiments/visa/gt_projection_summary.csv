@@ -1,0 +1,2 @@
+﻿condition,n_gt,n_pred,align_failed,recall_touch5_raw,precision_touch5_raw,recall_touch5,precision_touch5,recall_center,precision_center,recall_iou10,precision_iou10,recall_iou50,precision_iou50,missed_center
+clean,1288,241101,9,1055,6593,1170,8015,880,5536,765,765,249,249,408

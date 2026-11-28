@@ -14,6 +14,12 @@ data/*
 !data/PKU-Market-PCB/
 data/PKU-Market-PCB/raw/
 
+# VisA-PCB (bộ đối chứng khó hơn): commit manifest + labels + bảng GT,
+# không commit ảnh gốc và file tar tải về.
+!data/VisA/
+data/VisA/_download/
+data/VisA/pcb*/
+
 # ===== Python =====
 __pycache__/
 *.py[cod]
