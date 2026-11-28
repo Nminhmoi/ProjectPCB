@@ -1,0 +1,9 @@
+﻿pair,class_name,condition,gt_x,gt_y,gt_w,gt_h,stage,diff_max,diff_p99,threshold,otsu,px_above_thr,px_after_open,largest_blob
+01_spur_01,Spur,clean,1444,1123,30,33,min_area,37,23.22,20,20,13,8,8
+01_spur_02,Spur,clean,766,1156,38,43,min_area,38,24.0,20,18,20,17,17
+01_spur_04,Spur,clean,2329,1141,43,47,min_area,26,17.8,20,14,17,11,11
+01_spur_05,Spur,clean,2157,844,51,40,min_area,47,10.22,21,21,12,8,8
+01_spur_08,Spur,clean,1510,1162,56,55,min_area,45,15.0,23,23,15,4,4
+01_spur_12,Spur,clean,601,1197,44,46,min_area,65,11.0,22,22,16,13,13
+01_spurious_copper_13,Spurious_copper,clean,1840,1218,137,55,ngưỡng,23,21.0,23,23,0,0,0
+12_spur_03,Spur,clean,2067,1568,90,53,min_area,22,20.0,20,12,20,14,8

@@ -1,0 +1,5 @@
+﻿condition,config,floor,open,hysteresis,min_area,is_baseline,pairs,n_gt,n_pred,recall,precision,f1,false_blobs_per_img,recall_iou30,precision_iou30,f1_iou30,recall_iou50,precision_iou50,f1_iou50,recall_Spur,recall_Spurious_copper,recall_weak,recall_focus,pairs_all_missed,delta_f1,delta_precision,false_blobs_change_pct,kpi_pass
+clean,floor20_open2_hyst0.5_area20,20,2,0.5,20,False,8,25,23,0.88,0.95652,0.91667,0.125,0.08,0.08696,0.08333,0.04,0.04348,0.04167,0.90909,0.66667,0.88,1.0,0,0.12495,0.00915,0.0,False
+clean,floor20_open2_single_area20,20,2,0.0,20,True,8,25,19,0.68,0.94737,0.79172,0.125,0.04,0.05263,0.04545,0.04,0.05263,0.04545,0.68182,0.66667,0.68,0.66667,0,0.0,0.0,0.0,False
+resample,floor20_open2_hyst0.5_area20,20,2,0.5,20,False,8,25,26,0.92,0.88462,0.90196,0.375,0.08,0.07692,0.07843,0.04,0.03846,0.03922,0.90909,1.0,0.92,1.0,0,0.13804,-0.06275,200.0,False
+resample,floor20_open2_single_area20,20,2,0.0,20,True,8,25,19,0.64,0.94737,0.76393,0.125,0.04,0.05263,0.04545,0.04,0.05263,0.04545,0.63636,0.66667,0.64,0.66667,0,0.0,0.0,0.0,False
