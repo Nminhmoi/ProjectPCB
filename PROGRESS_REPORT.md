@@ -1,4 +1,4 @@
-# BÁO CÁO TIẾN ĐỘ THỰC HIỆN ĐỒ ÁN (BUỔI 3)
+# BÁO CÁO TIẾN ĐỘ THỰC HIỆN ĐỒ ÁN (BUỔI 4 – 03/12/2026)
 
 ---
 
@@ -8,10 +8,10 @@
 | :---: | :--- | :--- |
 | **1** | Đánh giá chỉ số các phương pháp khác nhau, giải thích tại sao dùng ORB mà không dùng SIFT? | Xây dựng script benchmark đối sánh **ORB vs SIFT vs AKAZE** đo đạc định lượng: thời gian thực thi (ms), số lượng inlier, sai số tái chiếu (reprojection error). |
 | **2** | Tại sao lại dùng `max_features = 2000`, có số liệu chứng minh không? | Thực hiện khảo sát tham số trên dải 500 đến 10.000 điểm đặc trưng, đo sai số góc (corner error) và F1 phát hiện lỗi trên cả 693 cặp để chỉ ra 2000 là điểm cân bằng tốc độ/độ chính xác. |
-| **3** | Dữ liệu đầu vào: Xử lý đối với ảnh màu (chụp bằng camera công nghiệp) $\rightarrow$ chuyển sang ảnh nhị phân? | Chuyển đổi toàn bộ sang dataset ảnh màu công nghiệp **PKU-Market-PCB**, áp dụng kỹ thuật tách không gian màu (HSV/Lab) kết hợp cân bằng sáng CLAHE để khử phản quang kim loại. |
+| **3** | Dữ liệu đầu vào: Xử lý đối với ảnh màu (chụp bằng camera công nghiệp) $\rightarrow$ chuyển sang ảnh nhị phân? | Chuyển đổi toàn bộ sang dataset ảnh màu công nghiệp **PKU-Market-PCB**. So sánh 4 phương pháp trên cả 693 cặp (`gray_otsu`, `lab_a_otsu`, `lab_b_otsu`, `clahe_otsu`) và chọn **Gray + CLAHE + Gaussian 3×3 + Otsu** vì bảo toàn biên cạnh tốt nhất (§3.2, §3.3). |
 | **4** | Chạy xong phải có trực quan hóa (visual lines) các kết quả, sau khi homography khớp như thế nào? | Bổ sung 2 hình thức trực quan hóa: ảnh vẽ đường nối cặp đặc trưng (`drawMatches`) và ảnh bàn cờ (`checkerboard composite`) kiểm tra độ khít của đường mạch. |
 | **5** | Làm mờ tại sao dùng 3x3, có dùng 5x5 hay 6x6 được không? Nêu điểm tối ưu? | Chứng minh cơ sở toán học (kernel phải lẻ để có tâm đối xứng) và thực nghiệm chỉ ra kernel 3x3 bảo toàn vết lỗi vi mô (micro-defects) tốt hơn kernel 5x5. |
-| **6** | Quan trọng là phương pháp để làm, dữ liệu đánh giá và mô hình phân loại? | Đánh giá định lượng trên nhãn Ground Truth (IoU, Precision, Recall). Áp dụng **Học máy truyền thống (SVM / Random Forest)** qua đặc trưng hình thái học OpenCV (thay vì Deep Learning) để đảm bảo tính giải thích cao và tốc độ thời gian thực. |
+| **6** | Quan trọng là phương pháp để làm, dữ liệu đánh giá và mô hình phân loại? | Đánh giá định lượng trên nhãn Ground Truth (Recall, Precision, F1 theo IoU) với **GT được chiếu qua homography** (§4). Phần **học máy (SVM / Random Forest) đã bỏ** theo góp ý buổi 3: trên PKU, ngưỡng vi sai đã đạt F1 ≈ 0,99 nên bộ phân loại không còn dư địa cải thiện, trong khi chi phí triển khai và giải thích tăng. Thay vào đó nhóm đo thêm trên **bộ dữ liệu khó hơn (VisA-PCB)** để chỉ ra giới hạn thật của phương pháp (§5). |
 
 ---
 
@@ -20,7 +20,7 @@
 ### 2.1. Đối sánh bộ dò đặc trưng: ORB vs. SIFT
 Thực nghiệm trên toàn bộ **693 cặp ảnh màu** của PKU-Market-PCB, dùng chung một pipeline căn chỉnh (`module_preprocess.align_images_with_stats`), `max_features = 2000`. Mỗi ảnh test được nắn lệch giả lập ngẫu nhiên (±3°, ±40 px, ±3%) để đo đúng sai số của phép căn chỉnh; phát hiện lỗi được đo trên ảnh gốc đã căn chỉnh lại.
 
-> **Điều kiện đo:** bảng này dùng cấu hình phát hiện **cũ** (`floor 30 / open 3 / min_area 20`). Cấu hình chốt ngày 17/11 (`floor 20 / open 2`) có số ở §5.6; các số dưới đây sẽ được chạy lại trước báo cáo cuối.
+> **Điều kiện đo:** bảng này dùng cấu hình phát hiện **cũ** (`floor 30 / open 3 / min_area 20`). Cấu hình chốt (`floor 20 / open 2 / min_area 20`) được đo lại toàn bộ 693 cặp với GT chiếu qua `H` ở §4.2 (Recall 0,99729 / Precision 0,98376); bảng §2.1 sẽ được cập nhật theo cùng cấu hình trước buổi báo cáo.
 
 | Bộ dò đặc trưng | Thời gian căn chỉnh (ms) | Keypoints | Matches | Inliers RANSAC (%) | Reprojection Error (px) | Corner Error trung vị / p95 (px) | Recall | Precision | F1 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -164,4 +164,133 @@ Chạy `py -3.14 experiments/exp_rgb2binary.py`, đo trung bình trên 693 cặp
 | #2 | (763, 1136, 828, 1201) | (787, 1164, 15, 12) |
 | #3 | (2300, 1101, 2355, 1143) | (2316, 1116, 12, 10) |
 * **Kết quả bóc tách:** Toàn bộ đốm khuyết tật được khoanh vùng Bounding Box và cắt tự động vào thư mục `crops/`; ảnh kết quả lưu tại `results/result_<mã>.jpg`.
+
+---
+
+## 4. ĐÁNH GIÁ LẠI PHÁT HIỆN TRÊN PKU: GT CHIẾU QUA HOMOGRAPHY VÀ 8 CA SÓT
+
+### 4.1. Vấn đề: hai hệ toạ độ khác nhau
+
+`align_images_robust()` nắn ảnh **test** về hệ toạ độ **template** rồi mới trừ vi sai, nên bbox phát hiện nằm ở toạ độ template; trong khi nhãn Ground Truth (`labels/*.txt`) nằm ở toạ độ **ảnh test**. Với 690/693 cặp hai ảnh gần như trùng khít nên sai lệch không đáng kể, nhưng 3 cặp bị lệch sẵn 7 / 28 / 47 px (`NUMBERS_AUDIT.md` mục 3) làm phát hiện **đúng** vẫn bị tính là trượt.
+
+Cách đo lại (D1, `experiments/exp_gt_projection.py`): chiếu GT từ ảnh test sang template bằng `H` (`H @ H_true` khi có nắn lệch giả lập), cắt theo biên template, rồi ghép với bbox phát hiện theo 4 tiêu chí. `evaluation.project_boxes()` được bổ sung cho việc này.
+
+### 4.2. Kết quả trên 693 cặp × 2 điều kiện (cấu hình chốt `floor20_open2_single_area20`)
+
+| Tiêu chí | Clean TP | Recall | Precision | Resample TP | Recall | Precision |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Chạm 5 px, GT **chưa** chiếu (cách đo cũ) | 2942 | 0.99627 | 0.98278 | 2938 | 0.99492 | 0.98219 |
+| Chạm 5 px, GT chiếu qua `H` | 2945 | **0.99729** | **0.98376** | 2941 | **0.99594** | **0.98317** |
+| Tâm blob nằm trong GT | 2945 | 0.99729 | 0.98376 | 2941 | 0.99594 | 0.98317 |
+| IoU ≥ 0.1 (ghép 1-1) | 2072 | 0.70166 | 0.67316 | 2093 | 0.70877 | 0.67757 |
+| IoU ≥ 0.5 (ghép 1-1) | 22 | 0.00745 | 0.00715 | 20 | 0.00677 | 0.00647 |
+
+* Chiếu GT cứu đúng **3 GT** bị tính oan, cả 3 nằm ở cặp `06_spur_08` (cặp lệch sẵn 47 px) → phần "sót" do cách đo là có thật và đã định lượng được.
+* Recall 0.99729 nghĩa là **8/2953 GT** còn sót; precision 0.98376 nghĩa là 50/3078 bbox là báo động giả.
+* **Điểm yếu thật không phải recall mà là kích thước bbox:** tâm blob lệch trung vị **3.81 px** (p90 = 8.7 px) nhưng IoU trung vị chỉ **0.136** → định vị đúng chỗ, box chỉ khoanh phần lõi của vết vi sai. Vì vậy F1@IoU0.5 chỉ 0.00745, còn F1@IoU0.1 là 0.687. Đây là hạn chế đã biết, được nêu ở §6.
+
+### 4.3. 8 GT còn sót: nguyên nhân định lượng (D2)
+
+Phễu số lượng trên điều kiện clean: **87 GT sót** với cấu hình cũ `floor30_open3` → **11 GT** với cấu hình chốt (đo thô, chưa chiếu GT) → **8 GT** sau khi chiếu GT qua `H` (0.27%). Trên resample: 102 → 15 → 12.
+
+Chẩn đoán từng ca (`experiments/exp_detection_params.py --inspect`), đo trên vùng GT gốc — 8 cặp này không thuộc nhóm 3 cặp lệch sẵn nên GT gốc trùng với GT chiếu qua `H`:
+
+| Cặp | Lớp | GT (w×h) | `diff_max` | Ngưỡng (= Otsu) | px vượt ngưỡng | Sau opening | Blob lớn nhất | Nút thắt |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `01_spur_01` | Spur | 30×33 | 37 | 20 | 13 | 8 | **8** | `min_area` |
+| `01_spur_02` | Spur | 38×43 | 38 | 20 | 20 | 17 | **17** | `min_area` |
+| `01_spur_04` | Spur | 43×47 | 26 | 20 | 17 | 11 | **11** | `min_area` |
+| `01_spur_05` | Spur | 51×40 | 47 | 21 | 12 | 8 | **8** | `min_area` |
+| `01_spur_08` | Spur | 56×55 | 45 | 23 | 15 | 4 | **4** | `min_area` |
+| `01_spur_12` | Spur | 44×46 | 65 | 22 | 16 | 13 | **13** | `min_area` |
+| `12_spur_03` | Spur | 90×53 | 22 | 20 | 20 | 14 | **8** | `min_area` |
+| `01_spurious_copper_13` | Spurious_copper | 137×55 | **23** | **23** | **0** | 0 | 0 | **Ngưỡng Otsu** |
+
+* **7/8 ca**: vết lỗi *có* tín hiệu, nhưng sau opening blob lớn nhất chỉ **4–17 px** < `min_area = 20` nên bị lọc. Nguyên nhân gốc: Spur (gai đồng) là vết kim loại mảnh, opening 2×2 + ngưỡng toàn cục ăn mòn gần hết đốm.
+* **1/8 ca** (`01_spurious_copper_13`): `diff_max = 23` đúng bằng ngưỡng Otsu → **không có pixel nào vượt ngưỡng**, mask rỗng. Đây là giới hạn của ngưỡng toàn cục, không phải của `min_area`.
+
+### 4.4. Có tối ưu được không? Hai đòn bẩy và cái giá
+
+**Đòn bẩy 1 — ngưỡng kép (hysteresis 0.5), giữ nguyên `min_area = 20`.** Trên đúng 8 cặp sót:
+
+| Điều kiện | Cấu hình | Recall | Precision |
+| :--- | :--- | :---: | :---: |
+| Clean | `floor20_open2_single_area20` (đang dùng) | 0.68 | 0.947 |
+| Clean | `floor20_open2_hyst0.5_area20` | **0.88** | **0.957** |
+| Resample | `floor20_open2_single_area20` | 0.64 | 0.947 |
+| Resample | `floor20_open2_hyst0.5_area20` | **0.92** | 0.885 |
+
+Trên toàn 693 cặp, hysteresis 0.5 cũng nhích F1 clean từ 0.98948 → 0.99021 với chi phí blob giả 0.0765 → 0.0794 blob/ảnh.
+
+**Đòn bẩy 2 — hạ `min_area`.** Trần lý thuyết `floor0_open1_area1` cứu **24/25 GT** (recall 0.96) trên 8 cặp. Trên toàn 693 cặp (tiêu chí chạm 5 px):
+
+| `min_area` | Clean Recall | Clean Precision | Clean F1 | Resample Recall | Resample Precision |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 20 (đang dùng) | 0.99627 | 0.98278 | 0.98948 | 0.99492 | 0.98219 |
+| 5 | 0.99831 | 0.98163 | 0.98990 | 0.99661 | 0.97843 |
+| 1 | **0.99865** | 0.98153 | **0.99001** | **0.99797** | 0.97743 |
+
+**Kết luận:** 7/8 ca sót **tối ưu được** bằng 2 đòn bẩy độc lập (ngưỡng kép hoặc hạ `min_area`), nhưng cả hai đều đổi recall lấy precision và làm tăng blob giả — với ảnh resample thì lợi ích F1 không còn. 1/8 ca còn lại là **giới hạn của ngưỡng Otsu toàn cục**, chỉ giải quyết được bằng ngưỡng cục bộ/adaptive hoặc so sánh với ảnh tham chiếu chuẩn. Nhóm **giữ nguyên cấu hình chốt** để số liệu ổn định, và trình bày các biến thể như "điểm làm việc đo được" chứ không đổi mặc định.
+
+---
+
+## 5. ĐÁNH GIÁ TRÊN BỘ DỮ LIỆU KHÓ HƠN: VisA-PCB
+
+### 5.1. Vì sao chọn VisA-PCB (và vì sao không dùng DeepPCB)
+
+DeepPCB không phải bộ "khó hơn": ảnh **nhị phân 640×640**, đã căn sẵn, nền chỉ có đồng — dễ hơn PKU ở mọi trục. VisA-PCB (ECCV 2022, CC BY 4.0) là **bo mạch thật có linh kiện** (transistor, tụ, chip), nền cấu trúc, chụp nhiều tư thế → đúng nghĩa **domain shift**. 4 subset `pcb1`–`pcb4`, mỗi subset 100 ảnh lỗi + mask pixel-level.
+
+Cách cắm vào pipeline **không sửa code pipeline**: `experiments/build_visa_manifest.py` chọn 1 ảnh `Normal` làm template, mask → connected components → bbox, sinh `pairs_manifest.csv` + `labels/` đúng schema PKU. Quy ước đầy đủ ở `data/VisA/README.md`.
+
+### 5.2. Kết quả 400 cặp (GT chiếu qua `H`, cùng thước đo §4)
+
+| Subset | Cặp | GT | Bbox dự đoán | Căn chỉnh lỗi | R (chạm 5 px) | R (tâm blob) | R@IoU0.1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| pcb1 | 100 | 271 | 39.262 | 9 | 0.956 | 0.672 | 0.609 |
+| pcb2 | 100 | 307 | 157.732 | 0 | 1.000 | 0.769 | 0.697 |
+| pcb3 | 100 | 252 | 19.467 | 0 | 0.925 | 0.774 | 0.679 |
+| pcb4 | 100 | 458 | 24.640 | 0 | 0.810 | 0.583 | 0.469 |
+| **Tổng** | **400** | **1.288** | **241.101** | **9** | **0.908** | **0.683** | **0.594** |
+
+| Tiêu chí | Recall | Precision |
+| :--- | :---: | :---: |
+| Chạm 5 px, GT chiếu `H` | 0.90839 | 0.03324 |
+| Tâm blob nằm trong GT | 0.68323 | 0.02296 |
+| IoU ≥ 0.1 (ghép 1-1) | 0.59394 | 0.00317 |
+| IoU ≥ 0.5 (ghép 1-1) | 0.19332 | 0.00103 |
+
+So với PKU (R = 0.99729, P = 0.98376): recall còn khá, **precision sụp từ 0.98 xuống 0.023** (trung bình **589 blob giả/ảnh**).
+
+### 5.3. Điểm làm việc phải đổi theo miền
+
+Quét `min_area` trên cùng thước đo (`experiments/exp_domain_scale.py`):
+
+| `min_area` | PKU Recall | PKU Precision | VisA Recall | VisA Precision | VisA F1 |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 20 | **0.9973** | **0.9838** | **0.6832** | 0.0230 | 0.0444 |
+| 100 | 0.9397 | 0.9869 | 0.5287 | 0.0539 | 0.0978 |
+| 500 | 0.4297 | 0.9930 | 0.3797 | 0.0985 | 0.1564 |
+
+Trên PKU, đẩy `min_area` lên 2.000 làm recall về 0.0010 (chỉ còn 3 bbox). Trên VisA, quét thêm 700/1.000/1.500 cho thấy F1 đạt đỉnh ở `min_area = 700` (R 0.340 / P 0.108 / F1 0.164) rồi giảm — tức **ngay cả điểm làm việc tốt nhất, F1 của VisA cũng chỉ bằng 1/6 của PKU**. Bảng đầy đủ: `experiments/visa/domain_scale_summary_VisA.csv` và `experiments/domain_scale_summary_PKU-Market-PCB.csv`.
+
+Hai miền **ngược chiều nhau**: nới `min_area` giết recall của PKU (lỗi chỉ vài chục px) nhưng lại là cách duy nhất kéo precision của VisA lên. Không tồn tại một ngưỡng dùng chung — đây chính là nội dung "phải hiệu chỉnh theo miền" của §6.
+
+### 5.4. Vì sao VisA khó hơn — 3 bằng chứng định lượng
+
+1. **Không phải lỗi căn chỉnh:** chỉ 9/400 cặp fail ORB (đều ở `pcb1`), `pcb2`–`pcb4` fail 0. Nhưng riêng `pcb2` sinh **1.577 blob/ảnh** với precision 0.0068 → đường mạch + linh kiện dày đặc làm vi sai toàn cục gần như khắp ảnh dù homography "thành công".
+2. **Recall cao ở precision thấp là vô nghĩa:** `pcb2` có R = 1.000 chỉ vì mọi pixel đều bị đánh dấu. Vì vậy báo cáo này đọc kết quả VisA **theo precision/F1**, không theo recall đơn thuần.
+3. **Có lớp lỗi nằm dưới ngưỡng toàn cục:** `pcb4` có **122/458 GT không chạm bất kỳ blob nào** (IoU trung vị 0.094) — lỗi kiểu sai/thiếu linh kiện tạo vi sai nhỏ hơn nhiễu nền, cùng cơ chế với ca `01_spurious_copper_13` ở §4.3 nhưng ở quy mô lớn hơn nhiều.
+
+**Kết luận VisA:** phương pháp **chuyển được ở mức phát hiện** (bắt 90.8% vùng lỗi theo tiêu chí chạm) nhưng **không chuyển được ở mức phân biệt** (precision 0.023). Đây là kết quả khoa học, không phải lỗi cài đặt, và là căn cứ để nêu hướng phát triển ở §6.
+
+---
+
+## 6. HẠN CHẾ VÀ HƯỚNG HOÀN THIỆN
+
+1. **Kích thước bbox chưa khớp GT** (hạn chế lớn nhất, đã định lượng): tâm lệch 3.81 px nhưng IoU trung vị 0.136, F1@IoU0.5 = 0.007. Hướng: gộp các blob bị tách rời + nới bbox theo thống kê GT; phải hiệu chỉnh trên tập train để không "học nhãn".
+2. **Ngưỡng Otsu toàn cục** là nút thắt của 1/8 ca sót trên PKU và của 122 GT không chạm blob trên `pcb4`: cần ngưỡng cục bộ (adaptive/Sauvola) hoặc so sánh với ảnh tham chiếu chuẩn thay vì một ngưỡng chung.
+3. **Không có cơ chế lọc theo ngữ cảnh**: 589 blob giả/ảnh trên VisA cho thấy cần lọc theo cấu trúc (đường mạch, linh kiện) hoặc mô hình bất thường. **Phần học máy đã bỏ** theo góp ý buổi 3, nên hướng này nằm ngoài phạm vi đồ án.
+4. **Template của VisA là 1 ảnh Normal cố định**: chưa đo độ nhạy khi đổi template — cần nêu rõ như một giả định, không phải kết quả.
+5. **Tiêu chí "chạm 5 px" còn dễ dãi**: báo cáo dùng song song IoU (0.1 / 0.5) để không che điểm yếu.
+6. **GUI đã đóng băng** (không xoá) và phần học máy dừng ở mức phụ lục; báo cáo cuối chỉ dùng notebook + số liệu trong repo.
 

@@ -18,7 +18,7 @@ Xây dựng pipeline thị giác máy tính tự động so sánh cặp ảnh bo
 * **Bộ dữ liệu chính:** **PKU-Market-PCB Dataset**
   * Ảnh màu thực tế chụp từ camera công nghiệp (độ phân giải cao, có góc xoay, lệch tịnh tiến, ánh sáng và phản xạ kim loại thực tế).
   * Đầy đủ nhãn Bounding Box và phân loại 6 loại lỗi.
-* **Bộ dữ liệu đối chứng (Baseline / Sanity Check):** **DeepPCB Dataset** (cặp ảnh $640 \times 640\text{ px}$ nhị phân đã căn chỉnh sẵn trong phòng lab). *Kế hoạch giai đoạn cuối: viết adapter và đánh giá zero-shot; chưa có kết quả tại thời điểm báo cáo này.*
+* **Bộ dữ liệu đối chứng (khó hơn):** **VisA-PCB** — 4 subset `pcb1`–`pcb4`, 400 ảnh lỗi, bo mạch thật **có linh kiện** (transistor, tụ, chip) kèm mask pixel-level (ECCV 2022, CC BY 4.0). *Đã hoàn thành:* adapter `experiments/build_visa_manifest.py`, kết quả ở §5 báo cáo (Recall 0,908 / Precision 0,023 — precision sụp vì domain shift). DeepPCB không dùng vì **dễ hơn** PKU (ảnh nhị phân, đã căn sẵn, nền sạch).
 * **6 nhóm khuyết tật mục tiêu (theo IPC-A-600):**
   1. Hở mạch (Open circuit)
   2. Chập mạch (Short circuit)
@@ -164,7 +164,7 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 | **Giai đoạn 3: Huấn luyện Machine Learning & Đánh giá định lượng**<br>*(Thứ 7 - Thứ 3: 14/11 - 17/11)* | - Huấn luyện mô hình **SVM / Random Forest** phân loại 6 dạng lỗi.<br>- Viết script `evaluation.py` đọc Ground Truth và tính IoU, Precision, Recall, F1-Score.<br>- Dựng giao diện Desktop GUI cơ bản để bấm nút chạy demo. | **Minh**<br>**Hinh** | - File mô hình phân loại (`model_classifier.pkl`).<br>- Biểu đồ Confusion Matrix & Bảng IoU/Precision/Recall.<br>- Giao diện `GUI/gui_app.py` hoạt động được. |
 | **Giai đoạn 4: Tổng duyệt & Chuẩn bị thông**<br>*(Thứ 4: 18/11)* | - Rà soát toàn bộ file `PROGRESS_REPORT.md` (đảm bảo đầy đủ số liệu, ảnh biểu đồ, minh chứng trực quan).<br>- Test chạy luồng `main.py` và `run_gui.py` demo trực tiếp trên máy không phát sinh lỗi ngoại lệ. | **Cả nhóm** | - Báo cáo `PROGRESS_REPORT.md` hoàn thiện 100%.<br>- Hệ thống sẵn sàng chạy demo trực tiếp trước mặt Thầy. |
 
-> **Sau 18/11:** D1 — đo lại recall với GT chiếu qua $H$ (đã xong: 0,99729 clean / 0,99594 resample); D2 — phân tích 8 ca sót (7 do `min_area`, 1 do ngưỡng Otsu); B-lite — nới/gộp bbox để tăng F1@IoU; DeepPCB — đánh giá trên bộ dữ liệu khó hơn; tổng duyệt và bảo vệ.
+> **Sau 18/11:** D1 — đo lại recall với GT chiếu qua $H$ (đã xong: 0,99729 clean / 0,99594 resample); D2 — phân tích 8 ca sót (7 do `min_area`, 1 do ngưỡng Otsu); VisA-PCB — đánh giá trên bộ dữ liệu khó hơn (đã xong: R 0,908 / P 0,023, xem §5 báo cáo); B-lite — nới/gộp bbox để tăng F1@IoU (sau bảo vệ); tổng duyệt và bảo vệ.
 
 ---
 
