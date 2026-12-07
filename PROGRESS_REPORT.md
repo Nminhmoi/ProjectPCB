@@ -20,7 +20,7 @@
 ### 2.1. Đối sánh bộ dò đặc trưng: ORB vs. SIFT
 Thực nghiệm trên toàn bộ **693 cặp ảnh màu** của PKU-Market-PCB, dùng chung một pipeline căn chỉnh (`module_preprocess.align_images_with_stats`), `max_features = 2000`. Mỗi ảnh test được nắn lệch giả lập ngẫu nhiên (±3°, ±40 px, ±3%) để đo đúng sai số của phép căn chỉnh; phát hiện lỗi được đo trên ảnh gốc đã căn chỉnh lại.
 
-> **Điều kiện đo:** bảng này đã đo lại toàn bộ 693 cặp với **cấu hình chốt** (`floor 20 / open 2 / min_area 20`), cả ba bộ dò chạy trong cùng một lần, cùng máy, cùng tiến trình (`experiments/per_pair.csv`). Recall/Precision ở đây đo trên ảnh test đã nắn lệch giả lập nên thấp hơn điều kiện gốc ở §4.2 (0,99729 / 0,98376).
+> **Điều kiện đo:** bảng này đã đo lại toàn bộ 693 cặp với **cấu hình chốt** (`floor 20 / open 2 / min_area 20`), cả ba bộ dò chạy trong cùng một lần, cùng máy, cùng tiến trình (`experiments/per_pair.csv`). Recall/Precision ở đây đo trong điều kiện ảnh test bị nắn lệch giả lập rồi căn lại, nên thấp hơn điều kiện gốc ở §4.2 (0,99729 / 0,98376).
 
 | Bộ dò đặc trưng | Thời gian căn chỉnh (ms) | Keypoints | Matches | Inliers RANSAC (%) | Reprojection Error (px) | Corner Error trung vị / p95 (px) | Recall | Precision | F1 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -242,7 +242,7 @@ Trên toàn 693 cặp (tiêu chí chạm 5 px, GT gốc — cùng thước đo c
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | 20 (đang dùng) | 3078 | 0.9973 | 0.9838 | 0.9905 | 0.7017 | 0.07 |
 | 5 | 3157 | 0.9993 | 0.9823 | **0.9907** | 0.7017 | 0.08 |
-| 1 | 3194 | **0.9997** | 0.9818 | **0.9907** | 0.7017 | 0.09 |
+| 1 | 3194 | **0.9997** | 0.9818 | **0.9907** | 0.7017 | 0.08 |
 
 Bảng này **khớp chính xác với chẩn đoán §4.3** — bằng chứng mạnh nhất cho kết luận "7 tối ưu được, 1 không":
 
@@ -287,7 +287,7 @@ So với PKU (R = 0.99729, P = 0.98376): recall còn khá, **precision sụp t�
 
 ### 5.3. Điểm làm việc phải đổi theo miền
 
-Quét `min_area` trên cùng thước đo (`experiments/exp_domain_scale.py`):
+Quét `min_area` trên cùng thước đo (`experiments/exp_domain_scale.py`). Recall/Precision dưới đây là tiêu chí **tâm blob** (`recall_center`, khớp cột "R (tâm blob)" của §5.2) để mọi mức `min_area` so sánh được với nhau:
 
 | `min_area` | PKU Recall | PKU Precision | VisA Recall | VisA Precision | VisA F1 |
 | :---: | :---: | :---: | :---: | :---: | :---: |

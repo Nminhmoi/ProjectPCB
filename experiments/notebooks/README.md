@@ -10,6 +10,7 @@ số liệu chính thức: số chính thức luôn đọc từ CSV trong `exper
 | 3 | `detection_params.ipynb` | Vì sao chốt `floor20_open2` và chấp nhận đánh đổi gì? | `detection_params_summary.csv` | ~20 s |
 | 4 | `classification.ipynb` | Vì sao Random Forest, và vì sao báo cáo 7 lớp lẫn 6 lớp? | `classifier_dataset.csv`, `classify_results*.csv` | ~20 s |
 | 5 | `pipeline_steps.ipynb` | Từng bước B1–B8 (CLAHE → blur → diff → mask → box) trông thế nào? | Demo 1 cặp, không dùng CSV | ~10 s |
+| 6 | `02_error_analysis.ipynb` | Còn sót bao nhiêu, vì sao, có cứu được không? | `d2_missed/*.csv`, `gt_projection_summary.csv`, `domain_scale_*`, `visa/*.csv` | ~30 s |
 
 ## Cách chạy
 
@@ -39,12 +40,9 @@ jupyter nbconvert --clear-output --inplace experiments\notebooks\*.ipynb
 
 ## Sai lệch dữ liệu đã biết (nói thật khi bị hỏi)
 
-* `experiments/summary.csv` chỉ có **ORB và SIFT** — số AKAZE full-693 nằm ở
-  `PROGRESS_REPORT.md` §2.1 (lần chạy riêng, chưa lưu per-pair). `feature_matching.ipynb`
-  chạy AKAZE trên 5 cặp để so cùng điều kiện và ghi rõ nhãn "demo".
-  Muốn CSV đủ 3 bộ dò:
-  `python experiments/exp_feature_matching.py --detectors ORB SIFT AKAZE` (~35 phút).
-* Các số recall/precision/F1 trong `summary.csv` đo bằng default **cũ** `floor30/open3`;
-  các chỉ số căn chỉnh (thời gian, inliers, reprojection, corner error) không phụ thuộc default.
+* `experiments/summary.csv` và `per_pair.csv` **đã đủ ORB + SIFT + AKAZE của cùng một lần chạy**
+  (`fm_chot2`, cấu hình chốt `floor20/open2`). Các chỉ số căn chỉnh không phụ thuộc default;
+  recall/precision/F1 trong đó đo trong điều kiện ảnh test bị nắn lệch giả lập rồi căn lại,
+  nên thấp hơn §4.2 báo cáo (đo trên ảnh gốc, GT chiếu qua `H`).
 * `detection_params_summary.csv` giữ `is_baseline=True` ở `floor30_open3` — đó là cấu hình gốc
   **lúc chạy lưới**, không phải default hiện tại (`floor20_open2`).
