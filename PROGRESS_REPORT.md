@@ -20,21 +20,21 @@
 ### 2.1. Đối sánh bộ dò đặc trưng: ORB vs. SIFT
 Thực nghiệm trên toàn bộ **693 cặp ảnh màu** của PKU-Market-PCB, dùng chung một pipeline căn chỉnh (`module_preprocess.align_images_with_stats`), `max_features = 2000`. Mỗi ảnh test được nắn lệch giả lập ngẫu nhiên (±3°, ±40 px, ±3%) để đo đúng sai số của phép căn chỉnh; phát hiện lỗi được đo trên ảnh gốc đã căn chỉnh lại.
 
-> **Điều kiện đo:** bảng này dùng cấu hình phát hiện **cũ** (`floor 30 / open 3 / min_area 20`). Cấu hình chốt (`floor 20 / open 2 / min_area 20`) được đo lại toàn bộ 693 cặp với GT chiếu qua `H` ở §4.2 (Recall 0,99729 / Precision 0,98376); bảng §2.1 sẽ được cập nhật theo cùng cấu hình trước buổi báo cáo.
+> **Điều kiện đo:** bảng này đã đo lại toàn bộ 693 cặp với **cấu hình chốt** (`floor 20 / open 2 / min_area 20`), cả ba bộ dò chạy trong cùng một lần, cùng máy, cùng tiến trình (`experiments/per_pair.csv`). Recall/Precision ở đây đo trên ảnh test đã nắn lệch giả lập nên thấp hơn điều kiện gốc ở §4.2 (0,99729 / 0,98376).
 
 | Bộ dò đặc trưng | Thời gian căn chỉnh (ms) | Keypoints | Matches | Inliers RANSAC (%) | Reprojection Error (px) | Corner Error trung vị / p95 (px) | Recall | Precision | F1 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ORB** | **232.7** | 2000 | 1402 | 94.7 | 0.661 | 0.280 / 0.936 | 0.9611 | **0.9839** | 0.9723 |
-| SIFT | 1485.1 | 1980 | 1458 | **98.2** | **0.085** | **0.035** / **0.089** | **0.9672** | 0.9833 | **0.9752** |
-| AKAZE | 2065.9 | 2000 | 1514 | 96.9 | 0.096 | 0.049 / 0.099 | **0.9672** | 0.9833 | **0.9752** |
+| **ORB** | **218.7** | 2000 | 1402 | 94.7 | 0.661 | 0.278 / 0.908 | 0.9865 | 0.9836 | 0.9850 |
+| SIFT | 1322.6 | 1980 | 1458 | **98.2** | **0.085** | **0.035** / **0.086** | **0.9922** | **0.9837** | **0.9879** |
+| AKAZE | 2917.3 | 2000 | 1514 | 96.9 | 0.096 | 0.049 / 0.097 | 0.9919 | **0.9837** | 0.9878 |
 
 > **Nhận xét & Kết luận:**  
-> - ORB nhanh gấp **6.4 lần** SIFT và **8.9 lần** AKAZE nhờ bộ mô tả nhị phân (Binary Descriptor) và khoảng cách Hamming, phù hợp yêu cầu thời gian thực của camera công nghiệp.  
-> - SIFT và AKAZE chính xác hơn: sai số góc trung vị **0.035 px** (SIFT) và **0.049 px** (AKAZE) so với **0.280 px** của ORB; số cặp có sai số góc > 1 px là 3–4/693 so với 30/693 (ORB).  
-> - Chất lượng phát hiện lỗi cuối cùng gần như tương đương (F1 0.9752 / 0.9752 / 0.9723) vì bước trừ vi sai có dung sai vị trí ±2 px.  
+> - ORB nhanh gấp **6.0 lần** SIFT và **13.3 lần** AKAZE nhờ bộ mô tả nhị phân (Binary Descriptor) và khoảng cách Hamming, phù hợp yêu cầu thời gian thực của camera công nghiệp.  
+> - SIFT và AKAZE chính xác hơn: sai số góc trung vị **0.035 px** (SIFT) và **0.049 px** (AKAZE) so với **0.278 px** của ORB; số cặp có sai số góc > 1 px là **0/693** (SIFT, AKAZE) so với **26/693** (ORB).  
+> - Chất lượng phát hiện lỗi cuối cùng gần như tương đương (F1 0.9879 / 0.9878 / 0.9850) vì bước trừ vi sai có dung sai vị trí ±2 px.  
 > - Cả ba bộ dò đều cho cùng một bộ 3 cặp **lệch sẵn** so với template (`06_spur_08` 47 px, `04_spurious_copper_11` 28 px, `06_spurious_copper_04` 7 px). Kiểm chứng bằng NCC sau warp: H của ORB khớp nội dung ảnh (0,996–0,999), nên đây là **dữ liệu bất thường**, không phải căn chỉnh sai. Thước đo corner cũ (so với `H_true_inv`) mới là cái sai; sau khi đổi mốc sang `H_pre @ H_true_inv`, 3 cặp này còn 0,23–0,53 px (`CODE_REVIEW.md` §6.2).  
 > - **Chọn ORB làm mặc định** vì tốc độ nhanh nhất trong khi F1 chỉ thấp hơn 0.003; SIFT/AKAZE để dành cho chế độ "độ chính xác cao". AKAZE không có lợi thế tốc độ so với SIFT trên ảnh độ phân giải cao.  
-> - Cấu hình AKAZE: `max_features` chỉ là **cắt bớt sau khi detect** (AKAZE không có tham số `nfeatures`). AKAZE cần `opencv-contrib-python`; kết quả lưu riêng tại `experiments/akaze/`.
+> - Cấu hình AKAZE: `max_features` chỉ là **cắt bớt sau khi detect** (AKAZE không có tham số `nfeatures`). AKAZE cần `opencv-contrib-python`; cả ba bộ dò giờ nằm chung `experiments/per_pair.csv` (cùng một lần chạy) để so sánh công bằng.
 
 ---
 
@@ -189,6 +189,20 @@ Cách đo lại (D1, `experiments/exp_gt_projection.py`): chiếu GT từ ảnh 
 * Recall 0.99729 nghĩa là **8/2953 GT** còn sót; precision 0.98376 nghĩa là 50/3078 bbox là báo động giả.
 * **Điểm yếu thật không phải recall mà là kích thước bbox:** tâm blob lệch trung vị **3.81 px** (p90 = 8.7 px) nhưng IoU trung vị chỉ **0.136** → định vị đúng chỗ, box chỉ khoanh phần lõi của vết vi sai. Vì vậy F1@IoU0.5 chỉ 0.00745, còn F1@IoU0.1 là 0.687. Đây là hạn chế đã biết, được nêu ở §6.
 
+Recall theo lớp lỗi (clean, GT chiếu qua `H`) cho thấy vấn đề tập trung ở đúng một lớp:
+
+| Lớp lỗi | Số GT | R (chạm 5 px) | R@IoU0.1 |
+| :--- | :---: | :---: | :---: |
+| Spurious_copper | 1006 | 0.9970 | **0.9712** |
+| Missing_hole | 994 | 1.0000 | 0.7485 |
+| Mouse_bite | 984 | 0.9990 | 0.8293 |
+| Short | 982 | 1.0000 | **0.1405** |
+| Spur | 976 | **0.9836** | 0.6393 |
+| Open_circuit | 964 | 1.0000 | 0.8983 |
+
+* **Spur** là lớp duy nhất có recall < 0.99 — khớp với 7/8 ca sót ở §4.3 đều là Spur.
+* **Short** bắt được 100% nhưng IoU thấp nhất (0.14) vì vết chập là đường dài, mảnh: blob chỉ phủ một đoạn. Cùng một nguyên nhân "box chỉ khoanh lõi vi sai", nhưng mức độ phụ thuộc hình dạng lỗi.
+
 ### 4.3. 8 GT còn sót: nguyên nhân định lượng (D2)
 
 Phễu số lượng trên điều kiện clean: **87 GT sót** với cấu hình cũ `floor30_open3` → **11 GT** với cấu hình chốt (đo thô, chưa chiếu GT) → **8 GT** sau khi chiếu GT qua `H` (0.27%). Trên resample: 102 → 15 → 12.
@@ -220,15 +234,25 @@ Chẩn đoán từng ca (`experiments/exp_detection_params.py --inspect`), đo t
 | Resample | `floor20_open2_single_area20` | 0.64 | 0.947 |
 | Resample | `floor20_open2_hyst0.5_area20` | **0.92** | 0.885 |
 
-Trên toàn 693 cặp, hysteresis 0.5 cũng nhích F1 clean từ 0.98948 → 0.99021 với chi phí blob giả 0.0765 → 0.0794 blob/ảnh.
+Trên toàn 693 cặp (tiêu chí chạm 5 px, GT gốc — cùng thước đo của lần quét D2), hysteresis 0.5 cũng nhích F1 clean từ 0.98948 → 0.99021 với chi phí blob giả 0.0765 → 0.0794 blob/ảnh.
 
-**Đòn bẩy 2 — hạ `min_area`.** Trần lý thuyết `floor0_open1_area1` cứu **24/25 GT** (recall 0.96) trên 8 cặp. Trên toàn 693 cặp (tiêu chí chạm 5 px):
+**Đòn bẩy 2 — hạ `min_area`.** Trần lý thuyết `floor0_open1_area1` cứu **24/25 GT** (recall 0.96) trên 8 cặp. Trên toàn 693 cặp, đo bằng đúng thước đo §4.2 (GT chiếu qua `H`, điều kiện clean):
 
-| `min_area` | Clean Recall | Clean Precision | Clean F1 | Resample Recall | Resample Precision |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| 20 (đang dùng) | 0.99627 | 0.98278 | 0.98948 | 0.99492 | 0.98219 |
-| 5 | 0.99831 | 0.98163 | 0.98990 | 0.99661 | 0.97843 |
-| 1 | **0.99865** | 0.98153 | **0.99001** | **0.99797** | 0.97743 |
+| `min_area` | Bbox dự đoán | Recall | Precision | F1 | R@IoU0.1 | Blob giả/ảnh |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 20 (đang dùng) | 3078 | 0.9973 | 0.9838 | 0.9905 | 0.7017 | 0.07 |
+| 5 | 3157 | 0.9993 | 0.9823 | **0.9907** | 0.7017 | 0.08 |
+| 1 | 3194 | **0.9997** | 0.9818 | **0.9907** | 0.7017 | 0.09 |
+
+Bảng này **khớp chính xác với chẩn đoán §4.3** — bằng chứng mạnh nhất cho kết luận "7 tối ưu được, 1 không":
+
+| `min_area` | Số GT còn sót | Cặp còn sót |
+| :---: | :---: | :--- |
+| 20 | 8 | đúng 8 cặp trong bảng chẩn đoán |
+| 5 | 2 | `01_spur_08` + `01_spurious_copper_13` |
+| 1 | **1** | **chỉ còn `01_spurious_copper_13`** (ca bị ngưỡng Otsu) |
+
+Nói cách khác: hạ `min_area` cứu **đúng 7/8** GT sót, còn lại đúng 1 GT mà ngưỡng diện tích không thể cứu. Cái giá: thêm 116 bbox (+3.8%) và precision giảm 0.9838 → 0.9818; F1 gần như không đổi (0.9905 → 0.9907).
 
 **Kết luận:** 7/8 ca sót **tối ưu được** bằng 2 đòn bẩy độc lập (ngưỡng kép hoặc hạ `min_area`), nhưng cả hai đều đổi recall lấy precision và làm tăng blob giả — với ảnh resample thì lợi ích F1 không còn. 1/8 ca còn lại là **giới hạn của ngưỡng Otsu toàn cục**, chỉ giải quyết được bằng ngưỡng cục bộ/adaptive hoặc so sánh với ảnh tham chiếu chuẩn. Nhóm **giữ nguyên cấu hình chốt** để số liệu ổn định, và trình bày các biến thể như "điểm làm việc đo được" chứ không đổi mặc định.
 
