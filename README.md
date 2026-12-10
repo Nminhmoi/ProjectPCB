@@ -19,6 +19,7 @@ Xây dựng pipeline thị giác máy tính tự động so sánh cặp ảnh bo
   * Ảnh màu thực tế chụp từ camera công nghiệp (độ phân giải cao, có góc xoay, lệch tịnh tiến, ánh sáng và phản xạ kim loại thực tế).
   * Đầy đủ nhãn Bounding Box và phân loại 6 loại lỗi.
 * **Bộ dữ liệu đối chứng (khó hơn):** **VisA-PCB** — 4 subset `pcb1`–`pcb4`, 400 ảnh lỗi, bo mạch thật **có linh kiện** (transistor, tụ, chip) kèm mask pixel-level (ECCV 2022, CC BY 4.0). *Đã hoàn thành:* adapter `experiments/build_visa_manifest.py`, kết quả ở §5 báo cáo (Recall 0,908 / Precision 0,023 — precision sụp vì domain shift). DeepPCB không dùng vì **dễ hơn** PKU (ảnh nhị phân, đã căn sẵn, nền sạch).
+  * **Định vị phạm vi:** VisA **không thuộc phạm vi vận hành** của hệ thống — hệ thống vẫn thiết kế cho bare PCB. VisA chỉ là **đối chứng ngoài miền (out-of-domain stress test)** nhằm đo giới hạn của phương pháp khi gặp bo có linh kiện. Mọi KPI, GUI và kết luận chính vẫn tính trên PKU; **không tinh chỉnh tham số trên VisA** (chỉ đánh giá).
 * **6 nhóm khuyết tật mục tiêu (theo IPC-A-600):**
   1. Hở mạch (Open circuit)
   2. Chập mạch (Short circuit)
@@ -196,7 +197,10 @@ ProjectPCB/
 │   ├── exp_rgb2binary.py       # Đối sánh Gray/HSV/Lab + CLAHE
 │   ├── exp_detection_params.py # Lưới tham số phát hiện (60 cấu hình)
 │   ├── exp_gt_projection.py    # D1: recall với GT chiếu qua H
+│   ├── exp_domain_scale.py     # Quét min_area theo miền (PKU vs VisA)
+│   ├── exp_visa_demo.py        # Panel trực quan pipeline trên VisA-PCB
 │   ├── exp_classify.py         # (phụ lục) huấn luyện SVM/RF
+│   ├── visa_demo/              # Ảnh panel VisA + selection.csv (sinh bởi exp_visa_demo.py)
 │   ├── notebooks/              # Notebook trình bày từng bước (kèm README)
 │   └── charts/                 # Biểu đồ sinh tự động phục vụ báo cáo
 └── tests/test_contracts.py     # Kiểm thử hợp đồng API

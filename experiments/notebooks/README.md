@@ -11,6 +11,7 @@ số liệu chính thức: số chính thức luôn đọc từ CSV trong `exper
 | 4 | `classification.ipynb` | Vì sao Random Forest, và vì sao báo cáo 7 lớp lẫn 6 lớp? | `classifier_dataset.csv`, `classify_results*.csv` | ~20 s |
 | 5 | `pipeline_steps.ipynb` | Từng bước B1–B8 (CLAHE → blur → diff → mask → box) trông thế nào? | Demo 1 cặp, không dùng CSV | ~10 s |
 | 6 | `02_error_analysis.ipynb` | Còn sót bao nhiêu, vì sao, có cứu được không? | `d2_missed/*.csv`, `gt_projection_summary.csv`, `domain_scale_*`, `visa/*.csv` | ~30 s |
+| 7 | `03_visa_demo.ipynb` | Trên VisA (bo có linh kiện) pipeline nhìn thấy gì, vì sao precision sụp? | `visa/*.csv`, chạy lại 8 cặp demo | ~15 s |
 
 ## Cách chạy
 
@@ -46,3 +47,7 @@ jupyter nbconvert --clear-output --inplace experiments\notebooks\*.ipynb
   nên thấp hơn §4.2 báo cáo (đo trên ảnh gốc, GT chiếu qua `H`).
 * `detection_params_summary.csv` giữ `is_baseline=True` ở `floor30_open3` — đó là cấu hình gốc
   **lúc chạy lưới**, không phải default hiện tại (`floor20_open2`).
+* Trên VisA, cột `align_ok=1` trong `domain_scale_per_pair_VisA.csv` chỉ nghĩa là
+  `align_images_robust` trả về được `H`, **không** đồng nghĩa `verified` (NCC ≥ 0,90).
+  Nhiều cặp `pcb1`/`pcb3` có H hợp lệ nhưng NCC 0,77–0,90; xem
+  `experiments/visa_demo/alignment_probe.csv` và notebook `03_visa_demo.ipynb`.

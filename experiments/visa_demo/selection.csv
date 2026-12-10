@@ -1,0 +1,9 @@
+﻿subset,kind,pair,n_gt,n_pred,gt_center,pred_center,tp_iou10,ncc,verified,reason
+pcb1,good,pcb1_086,1,789,1,13,1,0.8814,0,bat du GT; NCC cao nhat trong nhom it blob
+pcb1,bad,pcb1_051,5,1365,3,3,4,0.897,0,nhieu blob gia nhat; NCC cao nhat trong nhom
+pcb2,good,pcb2_082,1,1283,1,10,1,0.9424,1,bat du GT; NCC cao nhat trong nhom it blob
+pcb2,bad,pcb2_062,1,1976,1,4,1,0.9247,1,nhieu blob gia nhat; NCC cao nhat trong nhom
+pcb3,good,pcb3_041,2,215,2,6,2,0.9065,1,bat du GT; NCC cao nhat trong nhom it blob
+pcb3,bad,pcb3_058,2,1076,2,3,2,0.903,1,nhieu blob gia nhat; NCC cao nhat trong nhom
+pcb4,good,pcb4_069,3,381,3,13,2,0.9381,1,bat du GT; NCC cao nhat trong nhom it blob
+pcb4,bad,pcb4_014,7,548,4,63,3,0.9367,1,nhieu blob gia nhat; NCC cao nhat trong nhom

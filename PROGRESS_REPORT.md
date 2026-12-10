@@ -264,6 +264,8 @@ Nói cách khác: hạ `min_area` cứu **đúng 7/8** GT sót, còn lại đún
 
 DeepPCB không phải bộ "khó hơn": ảnh **nhị phân 640×640**, đã căn sẵn, nền chỉ có đồng — dễ hơn PKU ở mọi trục. VisA-PCB (ECCV 2022, CC BY 4.0) là **bo mạch thật có linh kiện** (transistor, tụ, chip), nền cấu trúc, chụp nhiều tư thế → đúng nghĩa **domain shift**. 4 subset `pcb1`–`pcb4`, mỗi subset 100 ảnh lỗi + mask pixel-level.
 
+**Định vị phạm vi:** VisA **không nằm trong phạm vi vận hành** của hệ thống (đề tài vẫn là bare PCB). Đây là bộ **đối chứng ngoài miền** theo yêu cầu thử nghiệm trên dữ liệu phức tạp hơn; nhóm **không tinh chỉnh tham số** trên VisA, chỉ chạy đúng cấu hình chốt của PKU rồi đo. Kết quả vì vậy phản ánh giới hạn thật của phương pháp khi đổi miền, không phải nỗ lực tối ưu trên VisA.
+
 Cách cắm vào pipeline **không sửa code pipeline**: `experiments/build_visa_manifest.py` chọn 1 ảnh `Normal` làm template, mask → connected components → bbox, sinh `pairs_manifest.csv` + `labels/` đúng schema PKU. Quy ước đầy đủ ở `data/VisA/README.md`.
 
 ### 5.2. Kết quả 400 cặp (GT chiếu qua `H`, cùng thước đo §4)
@@ -306,6 +308,14 @@ Hai miền **ngược chiều nhau**: nới `min_area` giết recall của PKU (
 3. **Có lớp lỗi nằm dưới ngưỡng toàn cục:** `pcb4` có **122/458 GT không chạm bất kỳ blob nào** (IoU trung vị 0.094) — lỗi kiểu sai/thiếu linh kiện tạo vi sai nhỏ hơn nhiễu nền, cùng cơ chế với ca `01_spurious_copper_13` ở §4.3 nhưng ở quy mô lớn hơn nhiều.
 
 **Kết luận VisA:** phương pháp **chuyển được ở mức phát hiện** (bắt 90.8% vùng lỗi theo tiêu chí chạm) nhưng **không chuyển được ở mức phân biệt** (precision 0.023). Đây là kết quả khoa học, không phải lỗi cài đặt, và là căn cứ để nêu hướng phát triển ở §6.
+
+### 5.5. Minh hoạ trực quan pipeline trên VisA
+
+Bộ dựng ảnh `experiments/exp_visa_demo.py` chạy đúng pipeline mặc định trên 8 cặp đại diện (mỗi subset `pcb1`–`pcb4` một cặp dễ + một cặp khó, chọn từ CSV ở trên), xuất panel 2×4: template, test + GT, inlier ORB, bàn cờ, difference map, mask sau opening, bbox dự đoán vs GT, số liệu. Ảnh đã commit trong `experiments/visa_demo/`; notebook `experiments/notebooks/03_visa_demo.ipynb` chạy lại và giải thích từng ô.
+
+Hình cho thấy trực tiếp 3 cơ chế đã nêu: (i) viền bo và bóng linh kiện bị tính là sai khác (panel 4–5), (ii) opening $2\times2$ không dọn được nhiễu hạt mịn của domain (panel 6), (iii) GT thật vẫn được chạm nhưng nằm giữa hàng trăm blob giả (panel 7). Ví dụ `pcb1_086` có 789 bbox cho 1 GT; `pcb4_014` có 548 bbox cho 7 GT nhưng chỉ 4 GT được chạm.
+
+Một lưu ý kỹ thuật khi đọc lại kết quả: cột `align_ok` trong CSV chỉ ghi nhận `H` hợp lệ (hàm không raise), **không** đồng nghĩa đã vượt kiểm chứng NCC 0,90. Trong 8 cặp demo, 6 cặp `verified`; hai cặp `pcb1` có NCC 0,881/0,897 do template chỉ là một ảnh `Normal` cố định còn test là board/lần chụp khác (đúng giả định nêu ở §6). Bật fallback SIFT cho `pcb1_086` đưa NCC lên 0,914 và `verified = True` — minh chứng định lượng cho thiết kế "ORB mặc định, SIFT chỉ khi bị từ chối". Số liệu chính thức của toàn bộ 400 cặp vẫn lấy từ CSV trong `experiments/visa/`.
 
 ---
 

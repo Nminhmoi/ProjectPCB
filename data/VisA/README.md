@@ -47,7 +47,13 @@ python experiments/exp_gt_projection.py --data-dir data/VisA --conditions clean 
 # Quét min_area (điểm làm việc theo cỡ lỗi của từng domain)
 python experiments/exp_domain_scale.py --data-dir data/VisA `
   --min-areas 20 100 200 300 500 700 1000 1500 --output-dir experiments/visa
+
+# Dựng panel trực quan 8 cặp đại diện (4 subset × dễ/khó)
+python experiments/exp_visa_demo.py
 ```
+
+Ảnh panel và notebook thuyết trình: `experiments/visa_demo/`,
+`experiments/notebooks/03_visa_demo.ipynb`.
 
 ## 5. File được commit
 
