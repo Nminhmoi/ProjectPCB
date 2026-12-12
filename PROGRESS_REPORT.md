@@ -326,5 +326,5 @@ Một lưu ý kỹ thuật khi đọc lại kết quả: cột `align_ok` trong 
 3. **Không có cơ chế lọc theo ngữ cảnh**: 589 blob giả/ảnh trên VisA cho thấy cần lọc theo cấu trúc (đường mạch, linh kiện) hoặc mô hình bất thường. **Phần học máy đã bỏ** theo góp ý buổi 3, nên hướng này nằm ngoài phạm vi đồ án.
 4. **Template của VisA là 1 ảnh Normal cố định**: chưa đo độ nhạy khi đổi template — cần nêu rõ như một giả định, không phải kết quả.
 5. **Tiêu chí "chạm 5 px" còn dễ dãi**: báo cáo dùng song song IoU (0.1 / 0.5) để không che điểm yếu.
-6. **GUI đã đóng băng** (không xoá) và phần học máy dừng ở mức phụ lục; báo cáo cuối chỉ dùng notebook + số liệu trong repo.
+6. **GUI đã đóng băng và không dùng để demo** (không xoá); phần học máy dừng ở mức phụ lục. Buổi bảo vệ demo bằng `main.py` + notebook + số liệu trong repo.
 

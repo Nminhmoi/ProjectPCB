@@ -19,7 +19,7 @@ Xây dựng pipeline thị giác máy tính tự động so sánh cặp ảnh bo
   * Ảnh màu thực tế chụp từ camera công nghiệp (độ phân giải cao, có góc xoay, lệch tịnh tiến, ánh sáng và phản xạ kim loại thực tế).
   * Đầy đủ nhãn Bounding Box và phân loại 6 loại lỗi.
 * **Bộ dữ liệu đối chứng (khó hơn):** **VisA-PCB** — 4 subset `pcb1`–`pcb4`, 400 ảnh lỗi, bo mạch thật **có linh kiện** (transistor, tụ, chip) kèm mask pixel-level (ECCV 2022, CC BY 4.0). *Đã hoàn thành:* adapter `experiments/build_visa_manifest.py`, kết quả ở §5 báo cáo (Recall 0,908 / Precision 0,023 — precision sụp vì domain shift). DeepPCB không dùng vì **dễ hơn** PKU (ảnh nhị phân, đã căn sẵn, nền sạch).
-  * **Định vị phạm vi:** VisA **không thuộc phạm vi vận hành** của hệ thống — hệ thống vẫn thiết kế cho bare PCB. VisA chỉ là **đối chứng ngoài miền (out-of-domain stress test)** nhằm đo giới hạn của phương pháp khi gặp bo có linh kiện. Mọi KPI, GUI và kết luận chính vẫn tính trên PKU; **không tinh chỉnh tham số trên VisA** (chỉ đánh giá).
+  * **Định vị phạm vi:** VisA **không thuộc phạm vi vận hành** của hệ thống — hệ thống vẫn thiết kế cho bare PCB. VisA chỉ là **đối chứng ngoài miền (out-of-domain stress test)** nhằm đo giới hạn của phương pháp khi gặp bo có linh kiện. Mọi KPI và kết luận chính vẫn tính trên PKU; **không tinh chỉnh tham số trên VisA** (chỉ đánh giá).
 * **6 nhóm khuyết tật mục tiêu (theo IPC-A-600):**
   1. Hở mạch (Open circuit)
   2. Chập mạch (Short circuit)
@@ -32,6 +32,7 @@ Xây dựng pipeline thị giác máy tính tự động so sánh cặp ảnh bo
 ### Ngoài phạm vi (Out-of-Scope):
 * Không kiểm tra bo mạch đã hàn linh kiện (PCBA/SMT 3D).
 * Không điều khiển cơ khí băng chuyền vật lý trong phạm vi đồ án.
+* **Không phát triển/demo giao diện Desktop (GUI):** GUI đã thử và **đóng băng**; buổi bảo vệ demo hoàn toàn bằng `main.py` + notebook (`experiments/notebooks/`).
 
 ---
 
@@ -69,7 +70,7 @@ Pipeline xử lý ảnh màu end-to-end gồm chuỗi các bước tuần tự:
                               [9. Cắt đốm lỗi (Crops) & Trực quan hóa kết quả]
                                                     │
                                                     ▼
-                              [10. Xuất báo cáo, Giao diện demo & Đánh giá định lượng]
+                              [10. Xuất báo cáo & Đánh giá định lượng (demo bằng notebook)]
 ```
 
 ---
@@ -142,13 +143,13 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
   * Chẩn đoán lỗi còn sót theo giai đoạn (ngưỡng / opening / min_area), thử trần lý thuyết và đo giá phải trả khi hạ `min_area`.
   * *(Phụ lục, đóng băng)* Phân loại bằng SVM/RF: confusion matrix và accuracy — không nằm trong phạm vi bảo vệ.
 
-#### 3. Hinh — Tích hợp, Trực quan hóa, Giao diện & Đánh giá Chỉ số
+#### 3. Hinh — Tích hợp, Trực quan hóa & Đánh giá Chỉ số
 * **Trách nhiệm Hệ thống:**
   * Xây dựng module trực quan hóa kết quả:
     * `draw_feature_matches`: Vẽ các đường nối điểm khớp đặc trưng.
     * `draw_homography_verification`: Xuất ảnh bàn cờ (Checkerboard) và ảnh phủ mờ (Alpha Overlay) để trực quan hóa độ khít sau căn chỉnh.
     * `draw_results`: Đóng khung chữ nhật đỏ kèm nhãn phân loại khuyết tật.
-  * Xây dựng giao diện ứng dụng Desktop trực quan (**GUI Demo** bằng Tkinter / PyQt) cho phép người dùng chọn ảnh mẫu, ảnh test, bấm nút kiểm tra và hiển thị toàn bộ kết quả trực quan. Đã hoàn thiện và **đóng băng** — không phát triển thêm trước buổi bảo vệ.
+  * Giao diện Desktop (PySide6) đã thử và **đóng băng**; **không dùng để demo**. Phần trình bày dùng notebook: mỗi notebook tự chạy lại và hiển thị đúng hình/bảng trong báo cáo.
 * **Trách nhiệm Thực nghiệm & Báo cáo:**
   * Xây dựng module đánh giá định lượng `evaluation.py`: Đọc nhãn Ground Truth (tọa độ file `.txt` của dataset), tính toán các chỉ số: **IoU, Precision, Recall, F1-Score**.
   * Chạy đánh giá đo đạc trên tập ảnh màu thực tế PKU-Market-PCB.
@@ -162,8 +163,8 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 | :--- | :--- | :---: | :--- |
 | **Giai đoạn 1: Nền tảng & Thực nghiệm cốt lõi**<br>*(Thứ 2 - Thứ 3: 09/11 - 10/11)* | - Đưa ảnh màu PKU-Market-PCB vào thư mục `data/`.<br>- Viết script benchmark **ORB vs SIFT vs AKAZE**.<br>- Khảo sát tham số **`max_features`** (500 $\rightarrow$ 10.000).<br>- Thử nghiệm kernel Gaussian Blur ($3 \times 3$ vs $5 \times 5$).<br>- Thử nghiệm chuyển RGB $\rightarrow$ Binary (Grayscale vs HSV vs CLAHE). | **Nam Anh**<br>**Minh** | - Script `exp_feature_matching.py` + Bảng số liệu.<br>- Biểu đồ `max_features_study.png` trong `experiments/charts/`.<br>- Điền kết quả vào Mục 2.1, 2.2, 2.4 của `PROGRESS_REPORT.md`. |
 | **Giai đoạn 2: Trực quan hóa & Bóc tách đốm lỗi**<br>*(Thứ 4 - Thứ 6: 11/11 - 13/11)* | - Hoàn thiện hàm vẽ đường match và ảnh bàn cờ Checkerboard.<br>- Căn chỉnh Homography trơn tru trên ảnh màu PKU-Market-PCB.<br>- Bóc tách và cắt các đốm lỗi lưu vào thư mục `crops/`.<br>- Viết hàm trích xuất vector đặc trưng hình thái (Hu Moments, HOG). | **Hinh**<br>**Nam Anh**<br>**Minh** | - Ảnh `feature_matches.jpg` & `checkerboard_alignment.jpg`.<br>- Thư mục `crops/` chứa các đốm lỗi đã cắt.<br>- Module `module_classification.py` (phần extract features).<br>- Cập nhật Mục 2.3 của `PROGRESS_REPORT.md`. |
-| **Giai đoạn 3: Huấn luyện Machine Learning & Đánh giá định lượng**<br>*(Thứ 7 - Thứ 3: 14/11 - 17/11)* | - Huấn luyện mô hình **SVM / Random Forest** phân loại 6 dạng lỗi.<br>- Viết script `evaluation.py` đọc Ground Truth và tính IoU, Precision, Recall, F1-Score.<br>- Dựng giao diện Desktop GUI cơ bản để bấm nút chạy demo. | **Minh**<br>**Hinh** | - File mô hình phân loại (`model_classifier.pkl`).<br>- Biểu đồ Confusion Matrix & Bảng IoU/Precision/Recall.<br>- Giao diện `GUI/gui_app.py` hoạt động được. |
-| **Giai đoạn 4: Tổng duyệt & Chuẩn bị thông**<br>*(Thứ 4: 18/11)* | - Rà soát toàn bộ file `PROGRESS_REPORT.md` (đảm bảo đầy đủ số liệu, ảnh biểu đồ, minh chứng trực quan).<br>- Test chạy luồng `main.py` và `run_gui.py` demo trực tiếp trên máy không phát sinh lỗi ngoại lệ. | **Cả nhóm** | - Báo cáo `PROGRESS_REPORT.md` hoàn thiện 100%.<br>- Hệ thống sẵn sàng chạy demo trực tiếp trước mặt Thầy. |
+| **Giai đoạn 3: Huấn luyện Machine Learning & Đánh giá định lượng**<br>*(Thứ 7 - Thứ 3: 14/11 - 17/11)* | - Huấn luyện mô hình **SVM / Random Forest** phân loại 6 dạng lỗi.<br>- Viết script `evaluation.py` đọc Ground Truth và tính IoU, Precision, Recall, F1-Score.<br>- Dựng thử GUI (sau đó đóng băng, không demo). | **Minh**<br>**Hinh** | - File mô hình phân loại (`model_classifier.pkl`).<br>- Biểu đồ Confusion Matrix & Bảng IoU/Precision/Recall.<br>- GUI thử nghiệm (đóng băng, không demo). |
+| **Giai đoạn 4: Tổng duyệt & Chuẩn bị thông**<br>*(Thứ 4: 18/11)* | - Rà soát toàn bộ file `PROGRESS_REPORT.md` (đảm bảo đầy đủ số liệu, ảnh biểu đồ, minh chứng trực quan).<br>- Test chạy luồng `main.py` và các notebook demo trên máy không phát sinh lỗi ngoại lệ. | **Cả nhóm** | - Báo cáo `PROGRESS_REPORT.md` hoàn thiện 100%.<br>- Hệ thống sẵn sàng chạy demo trực tiếp trước mặt Thầy. |
 
 > **Sau 18/11:** D1 — đo lại recall với GT chiếu qua $H$ (đã xong: 0,99729 clean / 0,99594 resample); D2 — phân tích 8 ca sót (7 do `min_area`, 1 do ngưỡng Otsu); VisA-PCB — đánh giá trên bộ dữ liệu khó hơn (đã xong: R 0,908 / P 0,023, xem §5 báo cáo); B-lite — nới/gộp bbox để tăng F1@IoU (sau bảo vệ); tổng duyệt và bảo vệ.
 
@@ -180,8 +181,8 @@ ProjectPCB/
 ├── NUMBERS_AUDIT.md            # Kiểm toán số liệu (đối chiếu báo cáo)
 ├── requirements.txt            # opencv-python, numpy, scikit-learn, matplotlib
 ├── main.py                     # Luồng chạy kiểm tra hoàn chỉnh từ đầu đến cuối (CLI)
-├── run_gui.py                  # Điểm vào GUI
-├── GUI/gui_app.py              # Giao diện Desktop (đã đóng băng)
+├── run_gui.py                  # Điểm vào GUI (đóng băng, không demo)
+├── GUI/gui_app.py              # Giao diện Desktop (đóng băng, không demo)
 ├── module_preprocess.py        # Tiền xử lý ảnh màu, CLAHE, ORB + Homography
 ├── module_detection.py         # Trừ vi sai, nhị phân hóa, bóc tách Bounding Box & cắt ảnh
 ├── module_classification.py    # Trích đặc trưng + ML (phụ lục, đóng băng)
@@ -217,7 +218,7 @@ ProjectPCB/
 2. **Căn chỉnh chính xác:** Sai số tái chiếu trung vị $< 1.5\text{ px}$, không bị lỗi bóng ma hay viền trắng khi trừ vi sai.
 3. **Độ nhạy phát hiện:** $\text{Recall} \ge 95\%$ (KPI nhóm); thực tế đạt **99,7%** (clean) và **99,6%** (resample) với GT chiếu qua homography.
 4. **Phân tích lỗi:** 100% GT còn sót phải được giải thích theo giai đoạn (ngưỡng / opening / min_area), kèm đánh giá khả năng tối ưu và giá phải trả.
-5. **Giao diện người dùng:** Ứng dụng Desktop chạy ổn định, trực quan, hỗ trợ hiển thị ảnh gốc, ảnh căn chỉnh, đốm lỗi và nhãn khuyết tật.
+5. **Demo trình bày:** Notebook chạy end-to-end trên dữ liệu thật, tái lập được đúng các hình/bảng trong báo cáo; không phụ thuộc GUI.
 
 ### Tiêu chuẩn Báo cáo & Phản biện (Khoa học):
 1. **Bảng số liệu đối sánh ORB vs SIFT:** Có đầy đủ chỉ số về thời gian (ms), tỷ lệ inliers (%), sai số tái chiếu (px) để bảo vệ lý do chọn ORB.

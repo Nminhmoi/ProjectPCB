@@ -1,8 +1,18 @@
+# Pipeline chính
 opencv-python
 numpy
 matplotlib
+
+# Demo trình bày bằng notebook (cần để mở/chạy experiments/notebooks/*.ipynb)
+nbformat
+nbclient
+ipykernel
+
+# Phụ lục (đóng băng) — chỉ cần cho notebook classification / exp_classify.py
 scikit-learn
-PySide6
+
+# GUI đã đóng băng, không dùng để demo; chỉ cài nếu muốn mở run_gui.py
+# PySide6
 
 # AKAZE (tùy chọn, chỉ cần cho experiments/exp_feature_matching.py):
 #   py -3.14 -m venv .venv
