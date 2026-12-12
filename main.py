@@ -88,7 +88,7 @@ def process_pair(pair: dict, detector: str = DEFAULT_DETECTOR,
     `min_ncc` ngưỡng NCC kiểm chứng căn chỉnh bằng điểm ảnh — chốt chặn thảm hoạ,
     không dùng để tinh chỉnh (mặc định 0.90; None = tắt).
     `extra_out` dict tuỳ chọn: nếu truyền vào, hàm điền thêm các khoá
-    template/aligned/gray/mask/valid/boxes để GUI hoặc bước phân loại dùng lại,
+    template/aligned/gray/mask/valid/boxes để bước phân loại/trực quan hoá dùng lại,
     khỏi phải chạy lại pipeline.
     `save_outputs=False`: không ghi `crops/` và `results/` (dùng khi chạy
     dataset/benchmark số lượng lớn).
@@ -165,7 +165,7 @@ def process_pair(pair: dict, detector: str = DEFAULT_DETECTOR,
 
     elapsed = time.time() - start
     if extra_out is not None:
-        # Trả kết quả trung gian cho GUI / bước phân loại, không chạy lại pipeline.
+        # Trả kết quả trung gian cho bước phân loại/trực quan hoá, không chạy lại pipeline.
         extra_out.update(
             template=img_temp_color,
             aligned=img_test_aligned,

@@ -1,6 +1,6 @@
 """Phân loại khuyết tật PCB bằng ML truyền thống (SVM / Random Forest, `cv2.ml`).
 
-Hợp đồng dùng chung giữa phần phát hiện và `gui_app.py`:
+Hợp đồng dùng chung giữa phần phát hiện và bước phân loại (phụ lục):
 `CLASS_NAMES`, `FEATURE_NAMES`, `extract_features`, `load_model`, `save_model`,
 `classify`. Huấn luyện/đánh giá nằm ở `experiments/exp_classify.py`.
 
