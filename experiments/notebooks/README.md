@@ -8,15 +8,14 @@ số liệu chính thức: số chính thức luôn đọc từ CSV trong `exper
 | 1 | `rgb2binary.ipynb` | Vì sao tiền xử lý bằng Gray + CLAHE thay vì HSV/Lab? | `rgb2binary_results.csv` | ~15 s |
 | 2 | `feature_matching.ipynb` | Vì sao chọn ORB thay vì SIFT/AKAZE? | `summary.csv`, `per_pair.csv` | ~40 s |
 | 3 | `detection_params.ipynb` | Vì sao chốt `floor20_open2` và chấp nhận đánh đổi gì? | `detection_params_summary.csv` | ~20 s |
-| 4 | `classification.ipynb` | Vì sao Random Forest, và vì sao báo cáo 7 lớp lẫn 6 lớp? | `classifier_dataset.csv`, `classify_results*.csv` | ~20 s |
-| 5 | `pipeline_steps.ipynb` | Từng bước B1–B8 (CLAHE → blur → diff → mask → box) trông thế nào? | Demo 1 cặp, không dùng CSV | ~10 s |
-| 6 | `02_error_analysis.ipynb` | Còn sót bao nhiêu, vì sao, có cứu được không? | `d2_missed/*.csv`, `gt_projection_summary.csv`, `domain_scale_*`, `visa/*.csv` | ~30 s |
-| 7 | `03_visa_demo.ipynb` | Trên VisA (bo có linh kiện) pipeline nhìn thấy gì, vì sao precision sụp? | `visa/*.csv`, chạy lại 8 cặp demo | ~15 s |
+| 4 | `pipeline_steps.ipynb` | Từng bước B1–B8 (CLAHE → blur → diff → mask → box) trông thế nào? | Demo 1 cặp, không dùng CSV | ~10 s |
+| 5 | `02_error_analysis.ipynb` | Còn sót bao nhiêu, vì sao, có cứu được không? | `d2_missed/*.csv`, `gt_projection_summary.csv`, `domain_scale_*`, `visa/*.csv` | ~30 s |
+| 6 | `03_visa_demo.ipynb` | Trên VisA (bo có linh kiện) pipeline nhìn thấy gì, vì sao precision sụp? | `visa/*.csv`, chạy lại 8 cặp demo | ~15 s |
 
 ## Cách chạy
 
 ```powershell
-# Cài Jupyter một lần (hiện .venv chưa có)
+# Cài Jupyter một lần
 .\.venv\Scripts\python.exe -m pip install jupyterlab ipykernel
 
 # Mở notebook

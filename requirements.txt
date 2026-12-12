@@ -8,9 +8,6 @@ nbformat
 nbclient
 ipykernel
 
-# Phụ lục (đóng băng) — chỉ cần cho notebook classification / exp_classify.py
-scikit-learn
-
 # AKAZE (tùy chọn, chỉ cần cho experiments/exp_feature_matching.py):
 #   py -3.14 -m venv .venv
 #   .venv\Scripts\python -m pip install opencv-contrib-python==5.0.0.93 numpy matplotlib

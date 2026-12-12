@@ -6,7 +6,7 @@
 Xây dựng pipeline thị giác máy tính tự động so sánh cặp ảnh bo mạch in PCB: **Ảnh chuẩn (Template/Defect-free)** và **Ảnh kiểm tra (Test/Defective)** chụp từ camera công nghiệp nhằm:
 1. **Phát hiện bất thường (Anomaly Detection):** Nhận diện có tồn tại sai khác/khuyết tật trên bề mặt bo mạch hay không.
 2. **Định vị lỗi (Defect Localization):** Xác định chính xác tọa độ Bounding Box $[x, y, w, h]$ của từng vết lỗi bằng phương pháp trừ vi sai và hình thái học.
-3. **Phân tích lỗi & giới hạn phương pháp (Error Analysis):** Đo lại recall với Ground Truth đã chiếu qua homography, xác định các lỗi còn sót mất ở giai đoạn nào (ngưỡng / opening / min_area), chỉ rõ phần nào tối ưu được bằng tham số và phần nào là giới hạn của phương pháp. *(Phần phân loại bằng học máy truyền thống đã thử ở giai đoạn đầu và đóng băng — xem phụ lục.)*
+3. **Phân tích lỗi & giới hạn phương pháp (Error Analysis):** Đo lại recall với Ground Truth đã chiếu qua homography, xác định các lỗi còn sót mất ở giai đoạn nào (ngưỡng / opening / min_area), chỉ rõ phần nào tối ưu được bằng tham số và phần nào là giới hạn của phương pháp.
 4. **Đánh giá thực nghiệm khoa học (Scientific Benchmarking):** Có đầy đủ số liệu thực nghiệm, chỉ số định lượng (Precision, Recall, F1-Score, IoU, Reprojection Error) và biểu đồ trực quan hóa để chứng minh cơ sở lựa chọn thuật toán/tham số.
 
 ---
@@ -27,7 +27,7 @@ Xây dựng pipeline thị giác máy tính tự động so sánh cặp ảnh bo
   4. Gai đồng (Spur)
   5. Đồng thừa / Thiếu đồng (Spurious copper)
   6. Lỗi lỗ khoan (Pin-hole / Missing hole)
-* **Phương pháp kỹ thuật:** **Thị giác máy tính cổ điển (Classical CV)** với OpenCV: ORB + RANSAC homography, CLAHE, Gaussian, Otsu, morphology. Tuyệt đối **không sử dụng Deep Learning** (theo yêu cầu giảng viên để đảm bảo tính giải thích cao, gọn nhẹ và tối ưu thời gian xử lý thực tế). Phần phân loại bằng học máy truyền thống (SVM/RF) đã thử và **đóng băng**, chỉ còn trong phụ lục.
+* **Phương pháp kỹ thuật:** **Thị giác máy tính cổ điển (Classical CV)** với OpenCV: ORB + RANSAC homography, CLAHE, Gaussian, Otsu, morphology. Tuyệt đối **không sử dụng Deep Learning** (theo yêu cầu giảng viên để đảm bảo tính giải thích cao, gọn nhẹ và tối ưu thời gian xử lý thực tế).
 
 ### Ngoài phạm vi (Out-of-Scope):
 * Không kiểm tra bo mạch đã hàn linh kiện (PCBA/SMT 3D).
@@ -141,7 +141,6 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 * **Trách nhiệm Thực nghiệm & Báo cáo:**
   * Thực nghiệm đối sánh các phương pháp chuyển đổi RGB $\rightarrow$ Binary (Grayscale thô vs HSV/Lab vs CLAHE).
   * Chẩn đoán lỗi còn sót theo giai đoạn (ngưỡng / opening / min_area), thử trần lý thuyết và đo giá phải trả khi hạ `min_area`.
-  * *(Phụ lục, đóng băng)* Phân loại bằng SVM/RF: confusion matrix và accuracy — không nằm trong phạm vi bảo vệ.
 
 #### 3. Hinh — Tích hợp, Trực quan hóa & Đánh giá Chỉ số
 * **Trách nhiệm Hệ thống:**
@@ -161,8 +160,8 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 | Giai đoạn & Thời gian | Công việc cần hoàn thành | Phụ trách | Sản phẩm đầu ra (Deliverables) |
 | :--- | :--- | :---: | :--- |
 | **Giai đoạn 1: Nền tảng & Thực nghiệm cốt lõi**<br>*(Thứ 2 - Thứ 3: 09/11 - 10/11)* | - Đưa ảnh màu PKU-Market-PCB vào thư mục `data/`.<br>- Viết script benchmark **ORB vs SIFT vs AKAZE**.<br>- Khảo sát tham số **`max_features`** (500 $\rightarrow$ 10.000).<br>- Thử nghiệm kernel Gaussian Blur ($3 \times 3$ vs $5 \times 5$).<br>- Thử nghiệm chuyển RGB $\rightarrow$ Binary (Grayscale vs HSV vs CLAHE). | **Nam Anh**<br>**Minh** | - Script `exp_feature_matching.py` + Bảng số liệu.<br>- Biểu đồ `max_features_study.png` trong `experiments/charts/`.<br>- Điền kết quả vào Mục 2.1, 2.2, 2.4 của `PROGRESS_REPORT.md`. |
-| **Giai đoạn 2: Trực quan hóa & Bóc tách đốm lỗi**<br>*(Thứ 4 - Thứ 6: 11/11 - 13/11)* | - Hoàn thiện hàm vẽ đường match và ảnh bàn cờ Checkerboard.<br>- Căn chỉnh Homography trơn tru trên ảnh màu PKU-Market-PCB.<br>- Bóc tách và cắt các đốm lỗi lưu vào thư mục `crops/`.<br>- Viết hàm trích xuất vector đặc trưng hình thái (Hu Moments, HOG). | **Hinh**<br>**Nam Anh**<br>**Minh** | - Ảnh `feature_matches.jpg` & `checkerboard_alignment.jpg`.<br>- Thư mục `crops/` chứa các đốm lỗi đã cắt.<br>- Module `module_classification.py` (phần extract features).<br>- Cập nhật Mục 2.3 của `PROGRESS_REPORT.md`. |
-| **Giai đoạn 3: Huấn luyện Machine Learning & Đánh giá định lượng**<br>*(Thứ 7 - Thứ 3: 14/11 - 17/11)* | - Huấn luyện mô hình **SVM / Random Forest** phân loại 6 dạng lỗi.<br>- Viết script `evaluation.py` đọc Ground Truth và tính IoU, Precision, Recall, F1-Score. | **Minh**<br>**Hinh** | - File mô hình phân loại (`model_classifier.pkl`).<br>- Biểu đồ Confusion Matrix & Bảng IoU/Precision/Recall. |
+| **Giai đoạn 2: Trực quan hóa & Bóc tách đốm lỗi**<br>*(Thứ 4 - Thứ 6: 11/11 - 13/11)* | - Hoàn thiện hàm vẽ đường match và ảnh bàn cờ Checkerboard.<br>- Căn chỉnh Homography trơn tru trên ảnh màu PKU-Market-PCB.<br>- Bóc tách và cắt các đốm lỗi lưu vào thư mục `crops/`. | **Hinh**<br>**Nam Anh**<br>**Minh** | - Ảnh `feature_matches.jpg` & `checkerboard_alignment.jpg`.<br>- Thư mục `crops/` chứa các đốm lỗi đã cắt.<br>- Cập nhật Mục 2.3 của `PROGRESS_REPORT.md`. |
+| **Giai đoạn 3: Đánh giá định lượng & Phân tích lỗi**<br>*(Thứ 7 - Thứ 3: 14/11 - 17/11)* | - Viết script `evaluation.py` đọc Ground Truth và tính IoU, Precision, Recall, F1-Score.<br>- Chạy đánh giá trên 693 cặp; chẩn đoán 8 ca sót theo giai đoạn. | **Minh**<br>**Hinh** | - Bảng IoU/Precision/Recall/F1 và biểu đồ so sánh.<br>- Danh sách 8 ca sót kèm nguyên nhân (D2). |
 | **Giai đoạn 4: Tổng duyệt & Chuẩn bị thông**<br>*(Thứ 4: 18/11)* | - Rà soát toàn bộ file `PROGRESS_REPORT.md` (đảm bảo đầy đủ số liệu, ảnh biểu đồ, minh chứng trực quan).<br>- Test chạy luồng `main.py` và các notebook demo trên máy không phát sinh lỗi ngoại lệ. | **Cả nhóm** | - Báo cáo `PROGRESS_REPORT.md` hoàn thiện 100%.<br>- Hệ thống sẵn sàng chạy demo trực tiếp trước mặt Thầy. |
 
 > **Sau 18/11:** D1 — đo lại recall với GT chiếu qua $H$ (đã xong: 0,99729 clean / 0,99594 resample); D2 — phân tích 8 ca sót (7 do `min_area`, 1 do ngưỡng Otsu); VisA-PCB — đánh giá trên bộ dữ liệu khó hơn (đã xong: R 0,908 / P 0,023, xem §5 báo cáo); B-lite — nới/gộp bbox để tăng F1@IoU (sau bảo vệ); tổng duyệt và bảo vệ.
@@ -178,11 +177,10 @@ ProjectPCB/
 ├── CODE_REVIEW.md              # Review code và kiểm chứng số liệu
 ├── EXPERIMENT_REVIEW.md        # Tổng hợp 693 cặp + roadmap tối ưu
 ├── NUMBERS_AUDIT.md            # Kiểm toán số liệu (đối chiếu báo cáo)
-├── requirements.txt            # opencv-python, numpy, scikit-learn, matplotlib
+├── requirements.txt            # opencv-python, numpy, matplotlib + notebook deps
 ├── main.py                     # Luồng chạy kiểm tra hoàn chỉnh từ đầu đến cuối (CLI)
 ├── module_preprocess.py        # Tiền xử lý ảnh màu, CLAHE, ORB + Homography
 ├── module_detection.py         # Trừ vi sai, nhị phân hóa, bóc tách Bounding Box & cắt ảnh
-├── module_classification.py    # Trích đặc trưng + ML (phụ lục, đóng băng)
 ├── module_visualization.py     # Vẽ match, checkerboard, kết quả
 ├── evaluation.py               # IoU, precision/recall/F1, chiếu GT qua H
 ├── dataset_utils.py            # Đọc manifest và nhãn Ground Truth
@@ -197,7 +195,6 @@ ProjectPCB/
 │   ├── exp_gt_projection.py    # D1: recall với GT chiếu qua H
 │   ├── exp_domain_scale.py     # Quét min_area theo miền (PKU vs VisA)
 │   ├── exp_visa_demo.py        # Panel trực quan pipeline trên VisA-PCB
-│   ├── exp_classify.py         # (phụ lục) huấn luyện SVM/RF
 │   ├── visa_demo/              # Ảnh panel VisA + selection.csv (sinh bởi exp_visa_demo.py)
 │   ├── notebooks/              # Notebook trình bày từng bước (kèm README)
 │   └── charts/                 # Biểu đồ sinh tự động phục vụ báo cáo

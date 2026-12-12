@@ -91,10 +91,6 @@ KET QUA: PASS - tai lap dung so trong CSV o ca 2 dieu kien.
 Mọi chỉ số lệch 0,00000. Đây là cổng chặn hồi quy: đổi `DEFAULT_*` mà quên chạy
 lại lưới thì script báo fail ngay.
 
-Sau khi chốt đã chạy lại `build_classifier_dataset.py` (3.011 → **3.078 blob**)
-và `exp_classify.py`: RF 7 lớp macro F1 **0,796** (trước 0,767), 6 lớp **0,936**
-(trước 0,906). Số chi tiết ở `PROGRESS_REPORT.md` §5.
-
 Lưu ý: `detection_params_summary.csv` vẫn đánh dấu `is_baseline=True` ở dòng
 `floor30_open3_single_area20` — đó là cấu hình gốc **lúc chạy lưới**. Nếu chạy lại
 `exp_detection_params.py`, `BASELINE` sẽ tự đổi thành `floor20_open2` theo
