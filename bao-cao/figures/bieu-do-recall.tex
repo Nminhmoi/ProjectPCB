@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[bao cao,ybar,bar width=10pt,width=0.97\linewidth,height=6cm,
+  ylabel={Recall},ymin=0.9,ymax=1.005,enlarge x limits=0.1,xmajorgrids=false,
+  xtick=data,xticklabels from table={data/recall-lop.dat}{lop},
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=2}]
+  \addplot[draw=bc-phu,fill=bc-phu!45] table[x expr=\coordindex,y=cu]{data/recall-lop.dat};
+  \addplot[draw=bc-chinh,fill=bc-chinh!60] table[x expr=\coordindex,y=chot]{data/recall-lop.dat};
+  \legend{Cấu hình cũ (30; $3\times3$),Cấu hình chốt (20; $2\times2$)}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,33 @@
+\chapter{Mã nguồn chính}
+\label{app:ma-nguon}
+
+Hai đoạn mã dưới đây trích từ \ma|module_preprocess.py| \cite{projectpcb}, đã lược bỏ phần kiểm tra đầu vào, đo thời gian và chú thích. Đoạn thứ nhất cài đặt công thức \eqref{eq:vi-sai}, đoạn thứ hai cài đặt bước nhị phân hóa ở Mục~\ref{sec:nhi-phan}.
+
+\lstinputlisting[language=Python]{code/vi-sai.py}
+\lstinputlisting[language=Python]{code/nhi-phan.py}
+
+\chapter{Lệnh tái lập thực nghiệm}
+\label{app:lenh}
+
+Các lệnh được chạy từ thư mục gốc của mã nguồn, sau khi đã đặt bộ ảnh PKU-Market-PCB vào \ma|data/PKU-Market-PCB/raw/|. Kết quả được ghi thành file CSV trong \ma|experiments/|.
+
+\lstinputlisting[language=bash]{code/lenh.sh}
+
+\chapter{Phân công công việc}
+\label{app:phan-cong}
+
+\autoref{tab:phan-cong} tổng hợp phân công theo kế hoạch trong tài liệu của dự án \cite{projectpcb}.
+
+\begin{table}[htbp]
+\caption{Phân công công việc trong nhóm}
+\label{tab:phan-cong}
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}L@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Công việc chính} \\ \midrule
+Phùng Nam Anh & Tiền xử lý, căn chỉnh ảnh; khảo sát bộ đặc trưng, số đặc trưng và kernel Gauss \\
+Lương Ngọc Minh & Phát hiện và phân loại khuyết tật; khảo sát phương pháp chuyển sang ảnh nhị phân \\
+Dương Hữu Hinh & Trực quan hóa, giao diện, đánh giá kết quả phát hiện \\
+Nguyễn Anh Đức & \CanBoSung{công việc đã thực hiện} \\
+\bottomrule
+\end{tabularx}
+\end{table}

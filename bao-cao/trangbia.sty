@@ -1,0 +1,148 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{trangbia}[2026/12/18 Trang bìa báo cáo đồ án]
+% Giao diện:
+%   \ThongTinBia{khóa = giá trị, ...}   khai báo nội dung (xem thong-tin.tex)
+%   \SinhVien{Họ tên}{Mã số}            thêm một sinh viên
+%   \InTrangBia                         in trang bìa
+\RequirePackage{geometry}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+
+% ===== 1. Thông số trình bày =====
+\definecolor{bia-vien}{RGB}{0,0,128}
+
+% Cỡ chữ / khoảng cách dòng
+\newcommand\bia@cothuong{\fontsize{14bp}{27.2bp}\selectfont}
+\newcommand\bia@cotieude{\fontsize{22bp}{37.4bp}\selectfont}
+\newcommand\bia@codetai{\fontsize{14bp}{19.2bp}\selectfont}
+\newcommand\bia@cothongtin{\fontsize{14bp}{26.7bp}\selectfont}
+
+% Lề vùng chữ
+\newcommand\bia@lechu{left=3cm,right=2cm,top=52.2bp,bottom=96.6bp,
+  noheadfoot,nomarginpar}
+
+% Khoảng cách thêm vào giữa các khối
+\newcommand\bia@cachlogo{40.7bp}     % kẻ ngang -> logo
+\newcommand\bia@cachtieude{21.5bp}   % logo -> tiêu đề
+\newcommand\bia@cachdetai{40.7bp}    % tiêu đề -> "ĐỀ TÀI:"
+\newcommand\bia@cachtendetai{8bp}    % "ĐỀ TÀI:" -> tên đề tài
+\newcommand\bia@cachthongtin{26.5bp} % tên đề tài -> thông tin nhóm
+\newcommand\bia@thutle{0.5in}        % thụt lề khối thông tin nhóm
+
+% Khung viền: khoảng cách từ mép giấy đến nét đen ngoài cùng
+\newcommand\bia@khungtrai{64.9bp}
+\newcommand\bia@khungphai{35.4bp}
+\newcommand\bia@khungtren{37.2bp}
+\newcommand\bia@khungduoi{39.3bp}
+\newcommand\bia@khungxanh{4.45bp}    % nét đen -> tâm nét xanh
+\newcommand\bia@gocnho{9.8bp}        % cạnh ô vuông ở góc
+\newcommand\bia@goclon{13.1bp}       % điểm bắt đầu cạnh dài
+
+% ===== 2. Dữ liệu =====
+\ExplSyntaxOn
+\keys_define:nn { trangbia }
+  {
+    truong       .tl_set:N = \bia@truong,
+    bo-mon       .tl_set:N = \bia@bomon,
+    logo         .tl_set:N = \bia@logo,
+    loai-bao-cao .tl_set:N = \bia@loaibaocao,
+    ten-do-an    .tl_set:N = \bia@tendoan,
+    de-tai       .tl_set:N = \bia@detai,
+    nhom         .tl_set:N = \bia@nhom,
+    giang-vien   .tl_set:N = \bia@giangvien,
+    dia-diem     .tl_set:N = \bia@diadiem,
+    thoi-gian    .tl_set:N = \bia@thoigian,
+    % Nhãn cố định, có thể đổi bằng \ThongTinBia
+    nhan-de-tai     .tl_set:N  = \bia@nhandetai,
+    nhan-de-tai     .initial:n = { ĐỀ~TÀI: },
+    nhan-sinh-vien  .tl_set:N  = \bia@nhansinhvien,
+    nhan-sinh-vien  .initial:n = { Sinh~viên~thực~hiện: },
+    nhan-giang-vien .tl_set:N  = \bia@nhangiangvien,
+    nhan-giang-vien .initial:n = { Giảng~viên~hướng~dẫn: },
+  }
+\NewDocumentCommand \ThongTinBia { +m } { \keys_set:nn { trangbia } {#1} }
+
+\seq_new:N \g__trangbia_sinhvien_seq
+\NewDocumentCommand \SinhVien { m m }
+  { \seq_gput_right:Nn \g__trangbia_sinhvien_seq { #1 ~ – ~ #2 } }
+
+% Nhãn chỉ in ở dòng đầu; các dòng sau thẳng cột với tên đầu tiên
+\dim_new:N \l__trangbia_nhan_dim
+\cs_new_protected:Npn \bia@insinhvien
+  {
+    \settowidth \l__trangbia_nhan_dim { \bia@nhansinhvien \ }
+    \seq_map_indexed_inline:Nn \g__trangbia_sinhvien_seq
+      {
+        \makebox [ \l__trangbia_nhan_dim ] [l]
+          { \int_compare:nNnT {##1} = { 1 } { \bia@nhansinhvien } }
+        ##2 \par
+      }
+  }
+\ExplSyntaxOff
+
+% ===== 3. Khung viền =====
+\newcommand\bia@khung{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \coordinate (TT) at ([shift={(\bia@khungtrai,-\bia@khungtren)}]current page.north west);
+    \coordinate (TP) at ([shift={(-\bia@khungphai,-\bia@khungtren)}]current page.north east);
+    \coordinate (DT) at ([shift={(\bia@khungtrai,\bia@khungduoi)}]current page.south west);
+    \coordinate (DP) at ([shift={(-\bia@khungphai,\bia@khungduoi)}]current page.south east);
+    % Nét xanh
+    \draw[bia-vien,line width=4.25bp]
+      ([shift={(\bia@khungxanh,-\bia@khungxanh)}]TT) rectangle
+      ([shift={(-\bia@khungxanh,\bia@khungxanh)}]DP);
+    \begin{scope}[black,line width=0.75bp]
+      % Bốn cạnh dài
+      \draw ([xshift=\bia@goclon]TT) -- ([xshift=-\bia@goclon]TP);
+      \draw ([xshift=\bia@goclon]DT) -- ([xshift=-\bia@goclon]DP);
+      \draw ([yshift=-\bia@goclon]TT) -- ([yshift=\bia@goclon]DT);
+      \draw ([yshift=-\bia@goclon]TP) -- ([yshift=\bia@goclon]DP);
+      % Họa tiết góc: vẽ một lần, lật theo hai trục
+      \foreach \goc/\sx/\sy in {TT/1/-1,TP/-1/-1,DT/1/1,DP/-1/1}
+        \draw[shift={(\goc)},xscale=\sx,yscale=\sy,line cap=rect]
+          (0,0) rectangle (\bia@gocnho,\bia@gocnho)
+          (\bia@goclon,0) |- (\bia@gocnho,\bia@gocnho)
+          (0,\bia@goclon) -| (\bia@gocnho,\bia@gocnho);
+    \end{scope}
+  \end{tikzpicture}}
+
+% ===== 4. Trang bìa =====
+\newcommand\InTrangBia{%
+  \clearpage
+  \expandafter\newgeometry\expandafter{\bia@lechu}%
+  \begingroup
+  \thispagestyle{empty}%
+  \AddToHookNext{shipout/background}{\put(0,0){\bia@khung}}%
+  \setlength\parindent{0pt}\setlength\parskip{0pt}%
+  \setlength\topskip{14bp}\setlength\lineskip{0pt}%
+  \bfseries
+  \begingroup
+    \centering
+    \bia@cothuong
+    \bia@truong\par
+    \bia@bomon\par
+    \rule[1.8bp]{145bp}{1.4bp}\par
+    \vspace{\bia@cachlogo}%
+    \bia@logo\par
+    \vspace{\bia@cachtieude}%
+    {\bia@cotieude \bia@loaibaocao\par \bia@tendoan\par}%
+    \vspace{\bia@cachdetai}%
+    {\itshape\bia@nhandetai\par}%
+    \vspace{\bia@cachtendetai}%
+    {\bia@codetai\bia@detai\par}%
+  \endgroup
+  \vspace{\bia@cachthongtin}%
+  \begingroup
+    \bia@cothongtin
+    \setlength\leftskip{\bia@thutle}%
+    \bia@nhom\par
+    \bia@insinhvien
+    \bia@nhangiangvien\ \bia@giangvien\par
+  \endgroup
+  \vfill
+  {\centering\bia@cothuong\bia@diadiem, \bia@thoigian\par}%
+  \clearpage
+  \endgroup
+  \restoregeometry}
+
+\endinput

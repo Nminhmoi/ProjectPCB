@@ -1,0 +1,35 @@
+% Logo Trường Đại học Xây dựng Hà Nội, vẽ lại dạng vector theo ảnh mẫu.
+% Hệ tọa độ: gốc ở góc trên trái, y hướng xuống. Đổi cỡ logo: sửa \logodonvi.
+\begingroup
+\newcommand\logodonvi{0.0943bp}%
+\definecolor{huce}{RGB}{14,95,173}%
+\IfFontExistsTF{Arial}{\fontspec{Arial}}{\fontspec{TeX Gyre Heros}}\mdseries
+\newcommand\logochu[1]{\fontsize{#1\dimexpr\logodonvi}{0pt}\selectfont}%
+\begin{tikzpicture}[x=\logodonvi,y=-\logodonvi,huce,
+    net/.style={line width=15*\logodonvi},
+    chu/.style={inner sep=0pt,outer sep=0pt,anchor=base}]
+  % Khung ngoài
+  \draw[line width=26*\logodonvi] (43,49) -- (1163,49) -- (1163,905)
+    .. controls (1163,1040) and (1055,1149) .. (920,1149) -- (43,1149) -- cycle;
+  % Mảng xanh: thân sách và trang gập
+  \fill (823,284) -- (1075,284) -- (1075,865)
+    .. controls (1075,912) and (1037,950) .. (990,950) -- (740,950) -- (740,930)
+    -- (920,930) .. controls (985,930) and (1033,893) .. (1033,852) -- (690,852)
+    .. controls (645,852) and (610,885) .. (610,930) -- (610,1064) -- (595,1064)
+    -- (595,663) -- (676,737) -- (823,737) -- (823,597) -- (748,517)
+    -- (823,438) -- cycle;
+  % Bông hoa
+  \draw[net] (823,291) -- (672,291) -- (597,363) -- (525,291) -- (364,291)
+    -- (364,440) -- (444,517) -- (364,597) -- (364,742) -- (525,742) -- (597,672);
+  \draw[net] (364,291) -- (823,737) (823,291) -- (364,742)
+    (444,517) -- (755,517) (597,363) -- (597,675);
+  \fill (597,517) circle[radius=18];
+  \draw[line width=13*\logodonvi] (358,855) -- (600,855);
+  % Chữ ngang: ký tự / tâm x / cỡ chữ
+  \foreach \kt/\x/\co in {X/153/117,Â/263/154,Y/362/117,D/480/117,Ự/585/117,N/688/117,G/794/117}
+    \node[chu] at (\x,245) {\logochu{\co}\kt};
+  % Chữ dọc: ký tự / tâm y
+  \foreach \kt/\y in {Đ/906,Ạ/780,I/688,H/582,Ọ/453,C/331}
+    \node[chu,rotate=90] at (318,\y) {\logochu{149}\kt};
+\end{tikzpicture}%
+\endgroup

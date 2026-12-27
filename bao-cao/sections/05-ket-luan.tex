@@ -1,0 +1,19 @@
+\ChuongKhongSo{Kết luận và hướng phát triển}
+
+\noindent\textbf{Kết quả đạt được.} So với mục đích đặt ra ở phần Mở đầu, đồ án đã đạt được các kết quả sau:
+\begin{itemize}
+  \item Xây dựng được quy trình định vị khuyết tật hoàn chỉnh, từ đọc ảnh, căn chỉnh, trừ ảnh đến khoanh vùng. Trên \SoLieu{ds-cap} cặp ảnh, bước phát hiện đạt F1 \SoLieu{pd-chot-sach-f1} với ảnh gốc và \SoLieu{pd-chot-nan-f1} với ảnh bị làm lệch rồi căn chỉnh lại, theo tiêu chí hộp bao chạm nhau.
+  \item Phân loại được 6 nhóm khuyết tật với macro F1 \SoLieu{pl6-rf-f1} bằng Random Forest và 14 đặc trưng hình dạng.
+  \item Lựa chọn thuật toán và tham số có số liệu đi kèm: ORB nhanh hơn SIFT \SoLieu{bd-sift-lan} lần trong khi F1 chỉ thấp hơn \SoLieu{bd-chenh-f1}; 2.000 đặc trưng cân bằng giữa độ chính xác và thời gian; giảm ngưỡng sàn và kích thước phép mở giúp giảm số cặp bị sót toàn bộ lỗi từ \SoLieu{pd-cu-sach-sot} xuống \SoLieu{pd-chot-sach-sot}~cặp.
+\end{itemize}
+
+\noindent\textbf{Hạn chế.} Hộp bao chỉ khoanh phần lõi của lỗi nên IoU thấp. Mô hình không nhận ra được báo động giả. Phân loại chưa được tích hợp vào chương trình và giao diện. Kết quả mới được kiểm chứng trên dữ liệu tổng hợp của \SoLieu{ds-bo} bo mạch, chưa có tập kiểm tra độc lập.
+
+\noindent\textbf{Hướng phát triển.} Các việc nên làm tiếp, xếp theo thứ tự ưu tiên:
+\begin{enumerate}
+  \item Nối mô hình phân loại vào chương trình chính và giao diện.
+  \item Đánh giá lại phân loại theo cách để riêng từng bo mạch, đồng thời chọn lại $\gamma$ cho SVM trên dữ liệu đã chuẩn hóa.
+  \item Mở rộng và gộp các vùng lỗi gần nhau để hộp bao sát với nhãn hơn.
+  \item Thu thập ảnh chụp thật với nhiều điều kiện sáng và góc chụp để kiểm tra độ bền của hệ thống.
+  \item Bổ sung mẫu báo động giả để mô hình học được lớp nền.
+\end{enumerate}
