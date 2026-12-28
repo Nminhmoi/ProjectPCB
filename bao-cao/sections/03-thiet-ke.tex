@@ -1,0 +1,167 @@
+\chapter{Phân tích, thiết kế và phương pháp thực hiện}
+\label{chap:thiet-ke}
+
+\section{Phân tích bài toán}
+
+Đầu vào của hệ thống là ảnh mẫu $R$ của bo mạch không lỗi và ảnh kiểm tra $T$ của một bo mạch cùng loại. Đầu ra là danh sách hộp bao $(x, y, w, h)$ của các khuyết tật và loại của từng khuyết tật. Ba khó khăn chính là hai ảnh có thể lệch vị trí, lỗi rất nhỏ so với ảnh, và mép đường mạch dễ sinh báo động giả.
+
+Các yêu cầu kỹ thuật được nêu trong \autoref{tab:yeu-cau}. Đây là các tiêu chuẩn nghiệm thu nhóm đặt ra từ đầu dự án \cite{projectpcb}, được dùng để đối chiếu kết quả ở Mục~\ref{sec:doi-chieu}.
+
+\begin{table}[htbp]
+\caption{Yêu cầu kỹ thuật của hệ thống}
+\label{tab:yeu-cau}
+\begin{tabularx}{\linewidth}{@{}P{1.2cm}P{3.6cm}L@{}}
+\toprule
+\textbf{Mã} & \textbf{Hạng mục} & \textbf{Yêu cầu} \\ \midrule
+YC1 & Quy trình & Chạy được từ đọc ảnh, căn chỉnh, phát hiện, phân loại đến xuất kết quả \\
+YC2 & Căn chỉnh & Sai số tái chiếu trung vị nhỏ hơn 1,5~px \\
+YC3 & Phát hiện & Recall không thấp hơn 0,90 \\
+YC4 & Phân loại & F1 không thấp hơn 0,80 \\
+YC5 & Giao diện & Hiển thị ảnh gốc, ảnh căn chỉnh, vùng lỗi và loại lỗi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Dữ liệu}
+\label{sec:du-lieu}
+
+Bộ dữ liệu PKU-Market-PCB \cite{huang2019pcb} gồm ảnh màu của \SoLieu{ds-bo} bo mạch. Mỗi bo mạch có một ảnh mẫu và nhiều ảnh lỗi, mỗi ảnh lỗi chỉ chứa một loại khuyết tật. Nhóm ghép thành \SoLieu{ds-cap} cặp ảnh mẫu -- ảnh kiểm tra với \SoLieu{ds-loi} lỗi, mỗi ảnh có từ 1 đến 6 lỗi. \autoref{tab:du-lieu} cho thấy sáu loại lỗi phân bố khá đều.
+
+\begin{table}[htbp]
+\caption{Phân bố dữ liệu theo loại khuyết tật}
+\label{tab:du-lieu}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Loại khuyết tật} & \textbf{Số cặp ảnh} & \textbf{Số lỗi} \\ \midrule
+\DongBang{du-lieu}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kích thước ảnh từ $2240\times2016$ đến $3056\times2464$~px. Hộp nhãn có kích thước trung vị $\SoLieu{ds-rong}\times\SoLieu{ds-cao}$~px, tức chưa đến 0,1\% diện tích ảnh.
+
+Bộ dữ liệu có hai đặc điểm ảnh hưởng đến cách đánh giá. Thứ nhất, đây là dữ liệu \emph{tổng hợp} \cite{huang2019pcb}: lỗi được tạo trên ảnh có sẵn nên phần lớn ảnh kiểm tra trùng khít với ảnh mẫu, ngoại trừ 3 cặp bị lệch sẵn khoảng 7, 28 và 47~px \cite{projectpcb}. Vì vậy, để đánh giá căn chỉnh, ảnh kiểm tra phải được làm lệch thêm bằng phép biến đổi đã biết. Thứ hai, toàn bộ ảnh chỉ thuộc \SoLieu{ds-bo} bo mạch nên sự đa dạng về thiết kế còn hạn chế.
+
+\section{Kiến trúc hệ thống}
+
+Quy trình xử lý được thể hiện ở \autoref{fig:so-do}, gồm ba khối: căn chỉnh, phát hiện và phân loại. Hai khối đầu chạy liên tục trong chương trình. Khối phân loại đã được cài đặt và đánh giá riêng, chưa được gọi từ chương trình chính.
+
+\begin{figure}[htbp]
+\input{figures/so-do-he-thong}
+\caption[Quy trình xử lý của hệ thống]{Quy trình xử lý của hệ thống; nét đứt là phần chưa tích hợp vào chương trình}
+\label{fig:so-do}
+\end{figure}
+
+Mã nguồn viết bằng Python với OpenCV và NumPy, chia thành các module độc lập như trong \autoref{tab:module}. Nhờ cách chia này, script thực nghiệm và giao diện dùng chung các hàm xử lý với chương trình chính.
+
+\begin{table}[htbp]
+\caption{Các module chính của mã nguồn}
+\label{tab:module}
+\begin{tabularx}{\linewidth}{@{}P{5.4cm}L@{}}
+\toprule
+\textbf{File} & \textbf{Chức năng} \\ \midrule
+\ma|dataset_utils.py| & Đọc danh sách cặp ảnh và nhãn \\
+\ma|module_preprocess.py| & Căn chỉnh, tạo bản đồ vi sai, nhị phân hóa \\
+\ma|module_detection.py| & Tìm hộp bao, cắt vùng lỗi \\
+\ma|module_classification.py| & Trích đặc trưng, nạp mô hình và phân loại \\
+\ma|module_visualization.py| & Vẽ đường nối đặc trưng, ảnh bàn cờ, hộp bao \\
+\ma|evaluation.py| & Tính precision, recall, F1, IoU và sai số góc \\
+\ma|main.py|, \ma|GUI/gui_app.py| & Chương trình dòng lệnh và giao diện \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Khối căn chỉnh}
+\label{sec:can-chinh}
+
+Hai ảnh được chuyển sang ảnh xám, sau đó ORB trích tối đa 2.000 đặc trưng trên mỗi ảnh. Các cặp ghép được sắp theo khoảng cách Hamming và giữ lại 80\% cặp tốt nhất. Homography được ước lượng bằng RANSAC với ngưỡng 3~px. Kết quả trên một cặp ảnh được minh họa ở \autoref{fig:khop}.
+
+\begin{figure}[htbp]
+\includegraphics[width=\linewidth]{khop-dac-trung.jpg}
+\caption[Các cặp đặc trưng ORB được ghép giữa hai ảnh]{Các cặp đặc trưng ORB được ghép giữa ảnh kiểm tra đã làm lệch (trái) và ảnh mẫu (phải)}
+\label{fig:khop}
+\end{figure}
+
+Homography sai sẽ làm hỏng toàn bộ các bước sau, vì vậy kết quả chỉ được chấp nhận khi thỏa mãn đồng thời các điều kiện:
+\begin{itemize}
+  \item có ít nhất 12 inlier và tỉ lệ inlier không dưới 0,15;
+  \item sai số tái chiếu trung vị nhỏ hơn 3~px;
+  \item định thức của khối $2\times2$ đầu tiên của $\mathbf{H}$ nằm trong khoảng $(0{,}5;\,2)$, tức ảnh không bị co giãn bất thường;
+  \item NCC theo công thức \eqref{eq:ncc}, tính trên ảnh thu nhỏ còn 400~px chiều rộng, không dưới 0,90.
+\end{itemize}
+
+Ba điều kiện đầu chỉ dựa vào inlier nên có thể bỏ lọt trường hợp ghép nhầm vào họa tiết lặp lại. Điều kiện NCC so sánh trực tiếp nội dung hai ảnh nên bổ sung cho nhược điểm này. Độ khít sau căn chỉnh được kiểm tra bằng mắt qua ảnh bàn cờ, ghép xen kẽ các ô của ảnh mẫu và ảnh đã căn chỉnh. Trong \autoref{fig:ban-co}, các đường mạch nối liền qua ranh giới ô.
+
+\begin{figure}[htbp]
+\includegraphics[width=0.86\linewidth]{ban-co.jpg}
+\caption[Ảnh bàn cờ sau căn chỉnh]{Ảnh bàn cờ sau căn chỉnh; đường đỏ là ranh giới giữa các ô}
+\label{fig:ban-co}
+\end{figure}
+
+\section{Khối phát hiện}
+
+\subsection{Tạo bản đồ vi sai}
+
+Hai ảnh được chuyển sang ảnh xám, cân bằng bằng CLAHE (giới hạn 2,0; lưới $8\times8$ ô) và lọc Gauss $3\times3$. Bản đồ vi sai $D$ được tính theo công thức \eqref{eq:vi-sai} với $B$ là hình vuông $5\times5$, cho phép sai lệch $\pm2$~px.
+
+\subsection{Nhị phân hóa}
+\label{sec:nhi-phan}
+
+Ngưỡng nhị phân hóa là $t = \max(t_{\text{Otsu}},\,20)$. Mức sàn 20 cần thiết vì trên bo mạch gần như không lỗi, bản đồ vi sai chỉ có nhiễu và Otsu sẽ chọn ngưỡng rất thấp.
+
+Sau khi nắn, mép ảnh kiểm tra có dải đen không chứa nội dung. Dải này có vi sai rất lớn, kéo ngưỡng Otsu lên cao và làm mất các lỗi mảnh. Hệ thống tạo mặt nạ vùng hợp lệ từ $\mathbf{H}$, chỉ lấy mẫu tính Otsu trong vùng này và bỏ mọi điểm ảnh bên ngoài. Kết quả đo của nhóm trên 48 cặp ảnh bị làm lệch cho thấy mặt nạ giúp recall tăng từ 0,375 lên 0,875 và precision tăng từ 0,071 lên 0,985 \cite{projectpcb}.
+
+\subsection{Tách vùng lỗi}
+
+Viền 8~px quanh ảnh bị loại bỏ, sau đó phép mở với kernel $2\times2$ xóa nhiễu nhỏ. Đường bao ngoài của từng vùng liên thông được tìm và chỉ giữ vùng có ít nhất 20 điểm ảnh. Mỗi vùng cho một hộp bao và một ảnh cắt, nới thêm 5~px mỗi phía. Mã nguồn của khối này được trích trong Phụ lục~\ref{app:ma-nguon}.
+
+\section{Khối phân loại}
+\label{sec:thiet-ke-phan-loai}
+
+\subsection{Đặc trưng}
+
+Mỗi vùng lỗi được mô tả bằng 14 đặc trưng, liệt kê trong \autoref{tab:dac-trung}. Các đặc trưng được tính trên vùng liên thông lớn nhất trong hộp bao.
+
+\begin{table}[htbp]
+\caption{Các đặc trưng dùng để phân loại}
+\label{tab:dac-trung}
+\begin{tabularx}{\linewidth}{@{}P{3cm}P{4.6cm}L@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Đặc trưng} & \textbf{Cách tính} \\ \midrule
+Kích thước & Diện tích $S$, chu vi $L$ & Số điểm ảnh của vùng; độ dài đường bao (px) \\
+Hình dạng & Tỉ lệ cạnh & Cạnh dài chia cạnh ngắn của hình chữ nhật nhỏ nhất bao vùng \\
+ & Độ lấp đầy & $S$ chia diện tích hộp bao \\
+ & Độ đặc & $S$ chia diện tích bao lồi \\
+ & Độ tròn & $4\pi S/L^2$ \\
+Bất biến & 7 mô-men Hu & Công thức \eqref{eq:hu}, thang logarit có dấu \\
+Cường độ & Mức xám trung bình & Trung bình ảnh kiểm tra trong vùng (0--255) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tạo tập mẫu và huấn luyện}
+
+Hệ thống phát hiện được chạy trên toàn bộ dữ liệu để lấy mẫu. Một vùng nhận nhãn của ảnh nếu tâm của nó nằm trong một hộp nhãn hoặc có IoU từ 0,1 trở lên; ngược lại, vùng đó là nền (báo động giả). Các đặc trưng được chuẩn hóa về trung bình 0 và độ lệch chuẩn 1 theo tập huấn luyện.
+
+Hai họ mô hình được so sánh là SVM kernel RBF với $C\in\{1, 10, 100\}$ và Random Forest 60 cây với độ sâu tối đa 12 hoặc 20. Đánh giá theo kiểm định chéo 5 phần, chia theo cặp ảnh để các vùng lỗi của cùng một ảnh không nằm ở cả tập huấn luyện và tập kiểm tra.
+
+\section{Giao diện}
+
+Giao diện được viết bằng PySide6. Người dùng chọn cặp ảnh từ bộ dữ liệu hoặc từ file, điều chỉnh tham số rồi bấm kiểm tra. Kết quả hiển thị trong 6 thẻ: ảnh đầu vào, khớp đặc trưng, độ khít sau căn chỉnh, bản đồ vi sai và ảnh nhị phân, khung lỗi, ảnh cắt của từng lỗi. Giao diện cũng cho phép đối chiếu với nhãn và lưu kết quả. Màn hình chính được thể hiện ở \autoref{fig:giao-dien}.
+
+\begin{figure}[htbp]
+\AnhHoacCho{giao-dien.png}{ảnh chụp màn hình giao diện}
+\caption{Giao diện chương trình}
+\label{fig:giao-dien}
+\end{figure}
+
+\section{Phương pháp thực nghiệm}
+\label{sec:phuong-phap}
+
+Các thực nghiệm chạy trên toàn bộ \SoLieu{ds-cap} cặp ảnh. Hai điều kiện được sử dụng:
+\begin{itemize}
+  \item \emph{Ảnh gốc}: dùng ảnh của bộ dữ liệu, căn chỉnh như khi vận hành.
+  \item \emph{Ảnh làm lệch}: xoay ngẫu nhiên tới $\pm3^\circ$, tịnh tiến tới $\pm40$~px và co giãn tới $\pm3\%$, sau đó căn chỉnh lại. Điều kiện này gần với ảnh chụp thật hơn vì ảnh phải qua nội suy.
+\end{itemize}
+
+Một lỗi được coi là phát hiện đúng khi có hộp dự đoán chạm hộp nhãn, với dung sai 5~px. Tiêu chí này trả lời câu hỏi ``hệ thống có chỉ đúng vị trí lỗi không'', nhưng không đánh giá hộp bao có khít hay không. Vì vậy, F1 theo IoU cũng được báo cáo. Precision, recall và F1 của bước phát hiện được tính trên tổng số hộp của mọi ảnh.

@@ -1,0 +1,160 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{baocao}[2026/12/21 Định dạng báo cáo đồ án]
+% Toàn bộ định dạng của báo cáo nằm ở đây; các file trong sections/ chỉ chứa nội dung.
+% Lệnh dùng trong bài:
+%   \ChuongKhongSo{Tên}         chương không đánh số, có trong mục lục
+%   \SoLieu{khóa}               một số trong data/so-lieu.tex
+%   \DongBang{tên}              các dòng của data/bang-tên.tex
+%   \ma|ten_file.py|            tên file, hàm, tham số trong mã nguồn
+%   \TaiLieuThamKhao           in danh mục tài liệu tham khảo
+%   \CanBoSung{nội dung}        đánh dấu chỗ còn thiếu
+%   \AnhHoacCho{file}{mô tả}    chèn figures/file nếu có, chưa có thì in khung chờ
+
+% ===== 1. Thông số trình bày =====
+\RequirePackage{xcolor}
+\newcommand\bc@cochuong{\fontsize{14bp}{18bp}\selectfont}
+\newcommand\bc@comuc{\fontsize{13bp}{17bp}\selectfont}
+\newcommand\bc@comuccon{\fontsize{12bp}{16bp}\selectfont}
+\newcommand\bc@giandong{1.1}   % tương đương Multiple 1,15 của Word với Times New Roman 12 pt
+\newcommand\bc@cachdoan{6pt}   % 3 pt sau đoạn trước + 3 pt trước đoạn sau
+\newcommand\bc@thutdong{1cm}
+\definecolor{bc-chinh}{RGB}{31,78,140}
+\definecolor{bc-phu}{RGB}{200,90,30}
+
+% ===== 2. Trang giấy, đoạn văn =====
+\RequirePackage{geometry}
+\geometry{a4paper,left=3cm,right=2cm,top=2cm,bottom=2cm,
+  headheight=14pt,headsep=0.4cm,footskip=1cm}
+\RequirePackage{amsmath}
+\RequirePackage{unicode-math}
+\RequirePackage{setspace,microtype}
+\setstretch{\bc@giandong}
+\setlength\parindent{\bc@thutdong}
+\setlength\parskip{\bc@cachdoan}
+\emergencystretch=1.5em
+\clubpenalty=10000 \widowpenalty=10000
+
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+\setmathfont{TeX Gyre Termes Math}
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+
+\RequirePackage{enumitem}
+\setlist{topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=3pt,leftmargin=1.6cm}
+
+% ===== 3. Số trang =====
+\RequirePackage{fancyhdr}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand\headrulewidth{0pt}}
+\pagestyle{plain}
+\newcommand\PhanDau{\pagenumbering{roman}}
+\newcommand\PhanChinh{\clearpage\pagenumbering{arabic}}
+
+% ===== 4. Đề mục, mục lục =====
+\RequirePackage{titlesec,titletoc}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\titleformat{\chapter}{\centering\bfseries\bc@cochuong}
+  {\MakeUppercase{\@chapapp}~\thechapter.}{0.4em}{\MakeUppercase}
+\titlespacing{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}{\bfseries\bc@comuc}{\thesection.}{0.4em}{}
+\titlespacing{\section}{0pt}{10pt plus 2pt}{3pt}
+\titleformat{\subsection}{\bfseries\itshape\bc@comuccon}{\thesubsection.}{0.4em}{}
+\titlespacing{\subsection}{0pt}{6pt plus 2pt}{3pt}
+
+\newcommand\bc@chamdan{\titlerule*[0.5em]{.}\contentspage}
+\newcommand\bc@tiento{Chương}
+\titlecontents{chapter}[0pt]{\addvspace{3pt}\bfseries}
+  {\bc@tiento~\thecontentslabel.\ }{}{\bc@chamdan}
+\titlecontents{section}[1.9cm]{}{\contentslabel[\thecontentslabel.]{1.1cm}}{\hspace*{-1.1cm}}{\bc@chamdan}
+\titlecontents{subsection}[3.2cm]{}{\contentslabel[\thecontentslabel.]{1.3cm}}{\hspace*{-1.3cm}}{\bc@chamdan}
+\titlecontents{figure}[1.9cm]{}{\contentslabel[Hình \thecontentslabel.]{1.9cm}}{}{\bc@chamdan}
+\titlecontents{table}[1.9cm]{}{\contentslabel[Bảng \thecontentslabel.]{1.9cm}}{}{\bc@chamdan}
+
+\newcommand\ChuongKhongSo[1]{\clearpage\phantomsection
+  \addcontentsline{toc}{chapter}{#1}\chapter*{#1}}
+\newcommand\PhuLuc{\appendix
+  \addtocontents{toc}{\protect\renewcommand\protect\bc@tiento{Phụ lục}}}
+\addto\captionsvietnamese{%
+  \renewcommand\contentsname{Mục lục}%
+  \renewcommand\listfigurename{Danh mục hình vẽ}%
+  \renewcommand\listtablename{Danh mục bảng biểu}%
+  \def\figureautorefname{Hình}\def\tableautorefname{Bảng}}
+\newcommand\DanhMuc{%
+  \begingroup\setlength\parskip{2pt}%
+  \tableofcontents
+  \clearpage\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}\listoffigures
+  \clearpage\phantomsection\addcontentsline{toc}{chapter}{\listtablename}\listoftables
+  \endgroup}
+
+% ===== 5. Hình, bảng, mã nguồn =====
+\RequirePackage{graphicx,booktabs,tabularx,array,longtable,multirow,float}
+\RequirePackage{caption}
+\captionsetup{labelsep=period,labelfont=bf,font={normalsize,stretch=1},justification=centering}
+\captionsetup[figure]{position=bottom,skip=6pt}
+\captionsetup[table]{position=top,skip=5pt}
+\graphicspath{{figures/}}
+% Mọi hình, bảng tự căn giữa; chữ trong bảng nhỏ hơn một cỡ
+\g@addto@macro\@floatboxreset{\centering\ifdefstring{\@captype}{table}{\small}{}}
+% Cho phép nhiều hình, bảng trên một trang có chữ, để ít khoảng trắng
+\renewcommand\topfraction{0.85}
+\renewcommand\bottomfraction{0.7}
+\renewcommand\textfraction{0.1}
+\renewcommand\floatpagefraction{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\setlength\@fptop{0pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand\arraystretch{1.15}
+
+\RequirePackage{tikz,pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\pgfplotsset{compat=1.18,
+  bao cao/.style={
+    /pgf/number format/use comma,/pgf/number format/1000 sep={.},
+    grid=major,grid style={gray!25},tick align=outside,
+    label style={font=\small},tick label style={font=\footnotesize},
+    legend style={font=\footnotesize,draw=gray!50}}}
+
+\RequirePackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize\setstretch{1},columns=fullflexible,keepspaces,
+  breaklines,frame=single,rulecolor=\color{gray!50},xleftmargin=4pt,xrightmargin=4pt,
+  keywordstyle=\color{bc-chinh},commentstyle=\color{gray},showstringspaces=false}
+
+% ===== 6. Số liệu sinh từ CSV =====
+\newcommand\DatSoLieu[2]{\expandafter\newcommand\csname bc@so@#1\endcsname{#2}}
+\newcommand\SoLieu[1]{\ifcsname bc@so@#1\endcsname\csname bc@so@#1\endcsname
+  \else\PackageError{baocao}{Không có số liệu '#1'}{Xem data/so-lieu.tex}\fi}
+\ExplSyntaxOn
+% Nạp dạng khai triển được để \bottomrule ngay sau vẫn hợp lệ
+\cs_new:Npn \DongBang #1 { \file_input_raw:n { data/bang-#1.tex } }
+\ExplSyntaxOff
+
+% ===== 7. Đánh dấu chỗ thiếu =====
+\newcommand\CanBoSung[1]{\textcolor{red}{[CẦN BỔ SUNG: #1]}}
+\newcommand\AnhHoacCho[2]{\IfFileExists{figures/#1}
+  {\includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{#1}}
+  {\fcolorbox{red}{white}{\parbox[c][3.2cm][c]{0.8\linewidth}{\centering\CanBoSung{#2}\\
+    \small Lưu ảnh vào \texttt{figures/#1}}}}}
+
+% ===== 8. Tài liệu tham khảo, liên kết (nạp cuối) =====
+\RequirePackage{csquotes}
+\RequirePackage[backend=biber,style=ieee]{biblatex}
+\DeclareLanguageMapping{vietnamese}{english} % biblatex chưa có bản tiếng Việt
+\DeclareQuoteAlias{english}{vietnamese}
+% Cho phép ngắt dòng giữa DOI dài để dòng không bị giãn
+\setcounter{biburlnumpenalty}{7000}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{7000}
+% Tên tài liệu là tiếng Anh nên ngắt từ theo tiếng Anh
+\AtBeginBibliography{\language\l@english\lefthyphenmin=2\righthyphenmin=3\relax}
+\newcommand\TaiLieuThamKhao{\clearpage\phantomsection
+  \addcontentsline{toc}{chapter}{Tài liệu tham khảo}%
+  \printbibliography[title={Tài liệu tham khảo}]}
+\RequirePackage[hidelinks,unicode]{hyperref}
+\RequirePackage{bookmark}
+\DeclareUrlCommand\ma{\urlstyle{tt}}
+
+\endinput

@@ -1,0 +1,10 @@
+\ChuongKhongSo{Tóm tắt}
+
+Báo cáo trình bày một hệ thống phát hiện khuyết tật trên bo mạch in trần (PCB) bằng xử lý ảnh cổ điển và học máy truyền thống, không dùng học sâu. Ảnh kiểm tra được căn chỉnh về ảnh mẫu bằng đặc trưng ORB và homography, sau đó so sánh bằng phép trừ ảnh có dung sai vị trí, nhị phân hóa và tách vùng để định vị lỗi. Mỗi vùng lỗi được mô tả bằng 14 đặc trưng hình dạng và phân loại vào 6 nhóm khuyết tật.
+
+Hệ thống được đánh giá trên \SoLieu{ds-cap} cặp ảnh của bộ dữ liệu PKU-Market-PCB với \SoLieu{ds-loi} lỗi. Theo tiêu chí hai hộp bao chạm nhau với dung sai 5~px, bước phát hiện đạt precision \SoLieu{pd-chot-sach-p}, recall \SoLieu{pd-chot-sach-r} và F1 \SoLieu{pd-chot-sach-f1}. Mô hình Random Forest đạt macro F1 \SoLieu{pl6-rf-f1} khi phân loại 6 nhóm lỗi.
+
+Kết quả còn ba giới hạn chính. Hộp bao của hệ thống nhỏ hơn nhiều so với nhãn, nên F1 tại ngưỡng IoU 0,5 chỉ đạt \SoLieu{pd-chot-sach-iou50}. Bộ dữ liệu gồm các lỗi được tổng hợp trên ảnh, chưa phản ánh hết điều kiện chụp thực tế. Mô hình phân loại mới được đánh giá riêng, chưa tích hợp vào chương trình.
+
+\medskip
+\noindent\textbf{Từ khóa:} bo mạch in, phát hiện khuyết tật, căn chỉnh ảnh, ORB, homography, trừ ảnh, Random Forest.

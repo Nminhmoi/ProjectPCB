@@ -1,0 +1,186 @@
+\chapter{Tổng quan và cơ sở lý thuyết}
+\label{chap:ly-thuyet}
+
+\section{Bài toán kiểm tra bo mạch in}
+
+\subsection{Các dạng khuyết tật}
+
+Kiểm tra bo mạch trần được thực hiện sau công đoạn tạo mạch và khoan, trước khi hàn linh kiện. Trong công nghiệp, mức chấp nhận về ngoại quan của bo mạch thường được tham chiếu theo tiêu chuẩn IPC-A-600. Báo cáo xét 6 dạng khuyết tật có nhãn trong bộ dữ liệu PKU-Market-PCB, được mô tả trong \autoref{tab:khuyet-tat}.
+
+\begin{table}[htbp]
+\caption{Sáu dạng khuyết tật được xét}
+\label{tab:khuyet-tat}
+\begin{tabularx}{\linewidth}{@{}P{2.8cm}P{3.2cm}L@{}}
+\toprule
+\textbf{Tên gọi} & \textbf{Tên trong dữ liệu} & \textbf{Mô tả} \\ \midrule
+Hở mạch & Open circuit & Đường mạch bị đứt, dòng điện không truyền qua được \\
+Chập mạch & Short & Hai đường mạch tách biệt bị nối với nhau \\
+Chuột cắn & Mouse bite & Mép đường mạch bị khuyết, làm giảm tiết diện dẫn điện \\
+Gai đồng & Spur & Phần đồng nhọn nhô ra từ mép đường mạch \\
+Đồng thừa & Spurious copper & Mảng đồng nằm ở vị trí đáng lẽ không có đồng \\
+Thiếu lỗ khoan & Missing hole & Vị trí cần khoan lỗ nhưng không có lỗ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Các hướng tiếp cận}
+
+Các thuật toán kiểm tra PCB thường được chia thành ba nhóm \cite{moganti1996}. Nhóm \emph{có tham chiếu} so sánh ảnh kiểm tra với ảnh mẫu không lỗi. Nhóm \emph{không tham chiếu} kiểm tra ảnh theo các quy tắc thiết kế, ví dụ bề rộng tối thiểu của đường mạch. Nhóm \emph{kết hợp} dùng cả hai cách. Gần đây, các mạng học sâu như TDD-net \cite{ding2019tdd} phát hiện trực tiếp khuyết tật trên ảnh, nhưng cần nhiều dữ liệu có nhãn và khó giải thích kết quả.
+
+Đồ án chọn hướng có tham chiếu vì mỗi loại bo mạch đều có ảnh mẫu, mọi bước xử lý đều quan sát được và không cần huấn luyện để phát hiện lỗi. Đổi lại, hướng này đòi hỏi hai ảnh phải được căn chỉnh chính xác. Nếu lệch vài điểm ảnh, mép của mọi đường mạch sẽ xuất hiện trong ảnh hiệu và bị nhầm là lỗi.
+
+\section{Tiền xử lý ảnh}
+
+\subsection{Không gian màu}
+
+Ảnh màu được chuyển sang ảnh xám theo công thức \cite{gonzalez2018}:
+\begin{equation}
+  Y = 0{,}299\,R + 0{,}587\,G + 0{,}114\,B,
+  \label{eq:xam}
+\end{equation}
+trong đó $R$, $G$, $B$ là ba kênh màu và $Y$ là mức xám, đều nằm trong khoảng 0--255. Một lựa chọn khác là không gian CIE~Lab, gồm kênh độ sáng $L^*$, kênh $a^*$ (xanh lá -- đỏ) và kênh $b^*$ (xanh lam -- vàng). Do tách riêng độ sáng, hai kênh màu $a^*$ và $b^*$ ít chịu ảnh hưởng của chiếu sáng hơn.
+
+\subsection{Cân bằng histogram cục bộ có giới hạn}
+
+CLAHE \cite{zuiderveld1994clahe} chia ảnh thành các ô nhỏ và cân bằng histogram trong từng ô. Trước khi cân bằng, phần histogram vượt quá một mức giới hạn được cắt bớt và chia đều cho các mức xám khác, nhờ đó nhiễu ở vùng đồng nhất không bị khuếch đại quá mức. Giá trị tại mỗi điểm ảnh được nội suy song tuyến từ các ô lân cận để tránh lộ ranh giới giữa các ô.
+
+\subsection{Lọc Gauss}
+
+Lọc Gauss làm giảm nhiễu bằng cách lấy trung bình có trọng số quanh mỗi điểm ảnh:
+\begin{equation}
+  G(x,y) = \frac{1}{2\pi\sigma^2}\exp\!\left(-\frac{x^2+y^2}{2\sigma^2}\right),
+  \label{eq:gauss}
+\end{equation}
+trong đó $x$, $y$ là khoảng cách tới tâm kernel và $\sigma$ là độ lệch chuẩn, cùng tính bằng điểm ảnh.
+
+Kernel cần có kích thước $k$ lẻ để có một điểm ảnh nằm đúng tâm. Với $k$ chẵn, tâm đối xứng nằm giữa hai điểm ảnh nên ảnh sau khi lọc bị dịch 0,5~px theo mỗi chiều, làm sai lệch vị trí lỗi. Khi chọn $k$, cần cân nhắc hai đại lượng tính được từ hệ số kernel một chiều $w_i$. Với nhiễu trắng, tỉ lệ độ lệch chuẩn của nhiễu còn lại sau khi lọc hai chiều là
+\begin{equation}
+  \rho = \sqrt{\textstyle\sum_{i}\sum_{j} w_i^2\,w_j^2} = \textstyle\sum_{i} w_i^2 ,
+  \label{eq:nhieu}
+\end{equation}
+còn tỉ lệ tương phản giữ lại của một nét thẳng rộng 2~px bằng tổng hai hệ số lớn nhất của $w$. Kernel lớn khử nhiễu tốt hơn nhưng làm mờ các lỗi mảnh nhiều hơn.
+
+\section{Căn chỉnh ảnh}
+
+\subsection{Đặc trưng cục bộ}
+
+Căn chỉnh ảnh cần các điểm có thể nhận ra trên cả hai ảnh. Báo cáo so sánh ba bộ đặc trưng:
+\begin{itemize}
+  \item \textbf{ORB} \cite{rublee2011orb} tìm góc bằng FAST, gán hướng theo trọng tâm cường độ và mô tả lân cận bằng chuỗi 256 bit. Hai mô tả được so sánh bằng khoảng cách Hamming nên tốc độ cao.
+  \item \textbf{SIFT} \cite{lowe2004sift} tìm cực trị trong không gian tỉ lệ của hiệu Gauss và mô tả bằng vectơ 128 chiều, so sánh bằng khoảng cách Euclid.
+  \item \textbf{AKAZE} \cite{alcantarilla2013akaze} dùng không gian tỉ lệ phi tuyến để giữ biên vật thể, kết hợp mô tả nhị phân.
+\end{itemize}
+
+Các đặc trưng được ghép theo khoảng cách nhỏ nhất và kiểm tra chéo: cặp $(p,q)$ chỉ được giữ khi $q$ là điểm gần $p$ nhất và ngược lại.
+
+\subsection{Homography}
+
+Bo mạch là vật phẳng nên hai ảnh của nó liên hệ với nhau qua một homography:
+\begin{equation}
+  s\begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix}
+  = \mathbf{H}\begin{bmatrix} x \\ y \\ 1 \end{bmatrix},\qquad
+  \mathbf{H} = \begin{bmatrix} h_{11} & h_{12} & h_{13}\\ h_{21} & h_{22} & h_{23}\\ h_{31} & h_{32} & 1 \end{bmatrix},
+  \label{eq:homography}
+\end{equation}
+trong đó $(x,y)$ là tọa độ trên ảnh kiểm tra, $(x',y')$ là tọa độ trên ảnh mẫu (px) và $s$ là hệ số tỉ lệ. Ma trận $\mathbf{H}$ có 8 bậc tự do nên cần ít nhất 4 cặp điểm, trong đó không có 3 điểm nào thẳng hàng.
+
+\subsection{Ước lượng bằng RANSAC}
+
+Trong các cặp điểm luôn có cặp ghép sai. RANSAC \cite{fischler1981ransac} lặp lại việc chọn ngẫu nhiên 4 cặp, tính $\mathbf{H}$ và đếm số cặp có sai số nhỏ hơn ngưỡng (inlier), sau đó giữ mô hình có nhiều inlier nhất. Số lần lặp cần thiết là
+\begin{equation}
+  N = \frac{\log(1-p)}{\log(1-w^4)},
+  \label{eq:ransac}
+\end{equation}
+trong đó $p$ là xác suất mong muốn để có ít nhất một mẫu toàn inlier và $w$ là tỉ lệ inlier, đều không có thứ nguyên.
+
+\subsection{Đánh giá căn chỉnh}
+\label{sec:do-can-chinh}
+
+\emph{Sai số tái chiếu} là khoảng cách giữa điểm mẫu và điểm kiểm tra sau khi biến đổi, chỉ tính trên các inlier. Do không phản ánh được sai lệch ngoài vùng có inlier, báo cáo dùng thêm \emph{sai số góc}: ảnh kiểm tra được làm lệch bằng một phép biến đổi đã biết, sau đó so sánh vị trí của 4 góc ảnh
+\begin{equation}
+  e_{\text{góc}} = \frac{1}{4}\sum_{i=1}^{4}\left\lVert \mathbf{H}\,\mathbf{c}_i - \mathbf{H}_0\,\mathbf{c}_i \right\rVert_2 ,
+  \label{eq:goc}
+\end{equation}
+trong đó $\mathbf{c}_i$ là các góc ảnh, $\mathbf{H}$ là ma trận ước lượng và $\mathbf{H}_0$ là phép biến đổi thật; $e_{\text{góc}}$ tính bằng px.
+
+Khi vận hành, phép biến đổi thật không có sẵn. Khi đó có thể kiểm chứng bằng hệ số tương quan chuẩn hóa giữa ảnh mẫu và ảnh đã căn chỉnh:
+\begin{equation}
+  \mathrm{NCC} = \frac{\sum_{\mathbf{x}}\bigl(R(\mathbf{x})-\bar R\bigr)\bigl(T(\mathbf{x})-\bar T\bigr)}
+  {\sqrt{\sum_{\mathbf{x}}\bigl(R(\mathbf{x})-\bar R\bigr)^2\,\sum_{\mathbf{x}}\bigl(T(\mathbf{x})-\bar T\bigr)^2}} ,
+  \label{eq:ncc}
+\end{equation}
+trong đó $\bar R$, $\bar T$ là mức xám trung bình. NCC nằm trong khoảng $[-1,1]$ và bằng 1 khi hai ảnh khớp hoàn toàn về cấu trúc sáng tối.
+
+\section{Phát hiện vùng khác biệt}
+
+\subsection{Phép toán hình thái và trừ ảnh có dung sai}
+
+Với phần tử cấu trúc $B$, phép giãn và phép co trên ảnh xám lần lượt lấy giá trị lớn nhất và nhỏ nhất trong lân cận \cite{gonzalez2018}:
+\begin{equation}
+  (R\oplus B)(\mathbf{x}) = \max_{\mathbf{b}\in B} R(\mathbf{x}+\mathbf{b}),\qquad
+  (R\ominus B)(\mathbf{x}) = \min_{\mathbf{b}\in B} R(\mathbf{x}+\mathbf{b}).
+  \label{eq:hinh-thai}
+\end{equation}
+
+Trừ trực tiếp hai ảnh rất nhạy với sai lệch nhỏ khi căn chỉnh. Hệ thống dùng phép trừ có dung sai: một điểm ảnh chỉ bị coi là khác biệt khi nằm ngoài khoảng giá trị của ảnh mẫu trong lân cận $B$:
+\begin{equation}
+  D = \max\bigl(T-(R\oplus B),\; (R\ominus B)-T,\; 0\bigr).
+  \label{eq:vi-sai}
+\end{equation}
+Số hạng thứ nhất phát hiện vùng sáng bất thường, số hạng thứ hai phát hiện vùng tối bất thường. Với $B$ là hình vuông $5\times5$, sai lệch vị trí tới $\pm2$~px không gây báo động giả.
+
+\subsection{Ngưỡng Otsu}
+
+Phương pháp Otsu \cite{otsu1979} chọn ngưỡng $t$ để phương sai giữa hai lớp nền và đối tượng đạt lớn nhất:
+\begin{equation}
+  t^* = \arg\max_t\; \sigma_B^2(t),\qquad
+  \sigma_B^2(t) = \omega_0(t)\,\omega_1(t)\,\bigl[\mu_0(t)-\mu_1(t)\bigr]^2,
+  \label{eq:otsu}
+\end{equation}
+trong đó $\omega_0$, $\omega_1$ là tỉ lệ điểm ảnh và $\mu_0$, $\mu_1$ là mức xám trung bình của hai lớp. Độ tách lớp $\eta = \sigma_B^2(t^*)/\sigma_T^2$, với $\sigma_T^2$ là phương sai toàn ảnh, càng gần 1 thì hai lớp càng dễ tách.
+
+\subsection{Làm sạch và tách vùng}
+
+Phép mở là phép co rồi giãn, $A\circ B = (A\ominus B)\oplus B$, dùng để xóa các đốm nhỏ hơn $B$. Phần tử cấu trúc càng lớn thì khử nhiễu càng mạnh nhưng càng dễ xóa mất lỗi mảnh. Sau đó, đường bao ngoài của từng vùng liên thông được tìm để xác định hộp bao và diện tích.
+
+\section{Phân loại khuyết tật}
+
+\subsection{Mô-men Hu}
+
+Mô-men Hu \cite{hu1962} là 7 đại lượng tính từ mô-men trung tâm chuẩn hóa $\eta_{pq}$, không đổi khi hình bị tịnh tiến, xoay hoặc co giãn. Hai đại lượng đầu là
+\begin{equation}
+  h_1 = \eta_{20}+\eta_{02},\qquad
+  h_2 = (\eta_{20}-\eta_{02})^2 + 4\,\eta_{11}^2 .
+  \label{eq:hu}
+\end{equation}
+Do các giá trị chênh nhau nhiều bậc độ lớn, chúng thường được đưa về thang logarit có dấu: $h_i' = -\operatorname{sign}(h_i)\log_{10}\lvert h_i\rvert$.
+
+\subsection{Máy vectơ hỗ trợ}
+
+SVM \cite{cortes1995svm} tìm mặt phân cách có lề lớn nhất giữa hai lớp. Với dữ liệu không tách được tuyến tính, kernel RBF được sử dụng:
+\begin{equation}
+  K(\mathbf{x},\mathbf{z}) = \exp\bigl(-\gamma\,\lVert\mathbf{x}-\mathbf{z}\rVert^2\bigr),
+  \label{eq:rbf}
+\end{equation}
+trong đó $\mathbf{x}$, $\mathbf{z}$ là hai vectơ đặc trưng và $\gamma>0$ quyết định phạm vi ảnh hưởng của mỗi mẫu. Hệ số phạt $C$ điều chỉnh mức chấp nhận sai trên tập huấn luyện. Kết quả phụ thuộc mạnh vào $\gamma$, nên $\gamma$ phải phù hợp với thang đo của dữ liệu.
+
+\subsection{Rừng ngẫu nhiên}
+
+Random Forest \cite{breiman2001rf} huấn luyện nhiều cây quyết định, mỗi cây trên một mẫu lấy lại ngẫu nhiên và chỉ xét một phần đặc trưng tại mỗi nút, sau đó bỏ phiếu để chọn lớp. Do mỗi nút chỉ so sánh một đặc trưng với một ngưỡng, phương pháp ít phụ thuộc vào thang đo của đặc trưng.
+
+\section{Chỉ số đánh giá}
+\label{sec:chi-so}
+
+Gọi TP là số phát hiện đúng, FP là số báo động giả và FN là số lỗi bị bỏ sót. Các chỉ số được tính như sau:
+\begin{equation}
+  P = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\qquad
+  R_c = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad
+  F_1 = \frac{2\,P\,R_c}{P+R_c} .
+  \label{eq:f1}
+\end{equation}
+
+Precision $P$ cho biết tỉ lệ phát hiện là lỗi thật, recall $R_c$ cho biết tỉ lệ lỗi thật được tìm thấy. Với bài toán nhiều lớp, macro F1 là trung bình cộng F1 của các lớp. Mức trùng khớp giữa hộp dự đoán $A$ và hộp nhãn $G$ được đo bằng
+\begin{equation}
+  \mathrm{IoU} = \frac{\lvert A\cap G\rvert}{\lvert A\cup G\rvert} .
+  \label{eq:iou}
+\end{equation}

@@ -1,0 +1,12 @@
+% Các ô lấy từ data/ma-tran-6.tex: \OMaTran{hàng}{cột}{số mẫu}{% theo hàng}
+\begin{tikzpicture}[x=1.75cm,y=-0.95cm,font=\footnotesize]
+  \newcommand\OMaTran[4]{%
+    \pgfmathparse{#4>55?"white":"black"}\edef\mauchu{\pgfmathresult}%
+    \node[fill=bc-chinh!#4,draw=gray!40,minimum width=1.75cm,minimum height=0.95cm,text=\mauchu] at (#2,#1) {#3};}
+  \input{data/ma-tran-6}
+  \foreach \ten [count=\i] in {Thiếu lỗ khoan,Chuột cắn,Hở mạch,Chập mạch,Gai đồng,Đồng thừa} {
+    \node[anchor=east] at (0.45,\i) {\ten};
+    \node[anchor=north,align=center,text width=1.6cm] at (\i,6.6) {\ten};}
+  \node[rotate=90,font=\small] at (-1.1,3.5) {Loại thật};
+  \node[font=\small] at (3.5,8.1) {Loại dự đoán};
+\end{tikzpicture}

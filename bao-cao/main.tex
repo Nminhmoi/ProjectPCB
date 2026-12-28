@@ -1,0 +1,39 @@
+% !TeX program = lualatex
+% Build và kiểm tra: sh scripts/kiem_tra.sh
+\documentclass[12pt,a4paper]{report}
+\usepackage{fontspec}
+\usepackage[vietnamese]{babel}
+\usepackage{trangbia} % trang bìa
+\usepackage{baocao}   % định dạng báo cáo
+
+\input{thong-tin}     % nội dung trang bìa
+\input{data/so-lieu}  % số liệu sinh từ CSV
+\addbibresource{refs.bib}
+
+\hypersetup{
+  pdftitle={Hệ thống kiểm tra chất lượng và phát hiện lỗi sản phẩm công nghiệp},
+  pdfsubject={Báo cáo đồ án Xử lý ảnh}}
+
+\begin{document}
+
+% ===== Phần đầu: số trang La Mã =====
+\PhanDau
+\InTrangBia
+\input{sections/00-tom-tat}
+\DanhMuc
+\input{sections/00-ky-hieu}
+
+% ===== Phần chính: số trang Ả Rập =====
+\PhanChinh
+\input{sections/01-mo-dau}
+\input{sections/02-co-so-ly-thuyet}
+\input{sections/03-thiet-ke}
+\input{sections/04-ket-qua}
+\input{sections/05-ket-luan}
+
+\TaiLieuThamKhao
+
+\PhuLuc
+\input{sections/90-phu-luc}
+
+\end{document}

@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\begin{groupplot}[bao cao,group style={group size=2 by 1,horizontal sep=2.2cm},
+  width=0.455\linewidth,height=5.6cm,xlabel={Số đặc trưng tối đa},
+  xmin=0,xmax=10500,xtick={0,2000,5000,10000},scaled x ticks=false,ymin=0]
+  \nextgroupplot[ylabel={Sai số góc (px)},ymax=1.4,legend pos=north east]
+    \addplot[bc-chinh,thick,mark=*] table[x=n,y=trungvi]{data/max-features.dat};
+    \addplot[bc-phu,thick,mark=square*] table[x=n,y=p95]{data/max-features.dat};
+    \legend{Trung vị,Phân vị 95}
+    \draw[dashed,gray] (axis cs:2000,0) -- (axis cs:2000,1.4);
+  \nextgroupplot[ylabel={Thời gian căn chỉnh (ms)},ymax=420]
+    \addplot[bc-chinh,thick,mark=*] table[x=n,y=thoigian]{data/max-features.dat};
+    \draw[dashed,gray] (axis cs:2000,0) -- (axis cs:2000,420);
+\end{groupplot}
+\end{tikzpicture}
