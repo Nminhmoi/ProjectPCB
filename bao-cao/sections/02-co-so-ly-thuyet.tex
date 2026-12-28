@@ -143,31 +143,6 @@ trong đó $\omega_0$, $\omega_1$ là tỉ lệ điểm ảnh và $\mu_0$, $\mu_
 
 Phép mở là phép co rồi giãn, $A\circ B = (A\ominus B)\oplus B$, dùng để xóa các đốm nhỏ hơn $B$. Phần tử cấu trúc càng lớn thì khử nhiễu càng mạnh nhưng càng dễ xóa mất lỗi mảnh. Sau đó, đường bao ngoài của từng vùng liên thông được tìm để xác định hộp bao và diện tích.
 
-\section{Phân loại khuyết tật}
-
-\subsection{Mô-men Hu}
-
-Mô-men Hu \cite{hu1962} là 7 đại lượng tính từ mô-men trung tâm chuẩn hóa $\eta_{pq}$, không đổi khi hình bị tịnh tiến, xoay hoặc co giãn. Hai đại lượng đầu là
-\begin{equation}
-  h_1 = \eta_{20}+\eta_{02},\qquad
-  h_2 = (\eta_{20}-\eta_{02})^2 + 4\,\eta_{11}^2 .
-  \label{eq:hu}
-\end{equation}
-Do các giá trị chênh nhau nhiều bậc độ lớn, chúng thường được đưa về thang logarit có dấu: $h_i' = -\operatorname{sign}(h_i)\log_{10}\lvert h_i\rvert$.
-
-\subsection{Máy vectơ hỗ trợ}
-
-SVM \cite{cortes1995svm} tìm mặt phân cách có lề lớn nhất giữa hai lớp. Với dữ liệu không tách được tuyến tính, kernel RBF được sử dụng:
-\begin{equation}
-  K(\mathbf{x},\mathbf{z}) = \exp\bigl(-\gamma\,\lVert\mathbf{x}-\mathbf{z}\rVert^2\bigr),
-  \label{eq:rbf}
-\end{equation}
-trong đó $\mathbf{x}$, $\mathbf{z}$ là hai vectơ đặc trưng và $\gamma>0$ quyết định phạm vi ảnh hưởng của mỗi mẫu. Hệ số phạt $C$ điều chỉnh mức chấp nhận sai trên tập huấn luyện. Kết quả phụ thuộc mạnh vào $\gamma$, nên $\gamma$ phải phù hợp với thang đo của dữ liệu.
-
-\subsection{Rừng ngẫu nhiên}
-
-Random Forest \cite{breiman2001rf} huấn luyện nhiều cây quyết định, mỗi cây trên một mẫu lấy lại ngẫu nhiên và chỉ xét một phần đặc trưng tại mỗi nút, sau đó bỏ phiếu để chọn lớp. Do mỗi nút chỉ so sánh một đặc trưng với một ngưỡng, phương pháp ít phụ thuộc vào thang đo của đặc trưng.
-
 \section{Chỉ số đánh giá}
 \label{sec:chi-so}
 
@@ -179,8 +154,10 @@ Gọi TP là số phát hiện đúng, FP là số báo động giả và FN là
   \label{eq:f1}
 \end{equation}
 
-Precision $P$ cho biết tỉ lệ phát hiện là lỗi thật, recall $R_c$ cho biết tỉ lệ lỗi thật được tìm thấy. Với bài toán nhiều lớp, macro F1 là trung bình cộng F1 của các lớp. Mức trùng khớp giữa hộp dự đoán $A$ và hộp nhãn $G$ được đo bằng
+Precision $P$ cho biết tỉ lệ phát hiện là lỗi thật, recall $R_c$ cho biết tỉ lệ lỗi thật được tìm thấy. Mức trùng khớp giữa hộp dự đoán $A$ và hộp nhãn $G$ được đo bằng
 \begin{equation}
   \mathrm{IoU} = \frac{\lvert A\cap G\rvert}{\lvert A\cup G\rvert} .
   \label{eq:iou}
 \end{equation}
+
+Do ảnh kiểm tra được nắn về hệ tọa độ của ảnh mẫu trước khi phát hiện, hộp dự đoán nằm ở hệ tọa độ ảnh mẫu còn nhãn gốc nằm ở hệ tọa độ ảnh kiểm tra. Khi so khớp, nhãn $G$ được chiếu sang hệ tọa độ ảnh mẫu bằng chính ma trận homography ước lượng $\mathbf{H}$ (và $\mathbf{H}\mathbf{H}_0$ nếu ảnh đã bị làm lệch bởi phép biến đổi đã biết $\mathbf{H}_0$), sau đó cắt theo biên ảnh mẫu. Một lỗi được tính là phát hiện đúng theo bốn tiêu chí: hộp dự đoán chạm hộp nhãn đã chiếu với dung sai 5~px; tâm vùng phát hiện nằm trong hộp nhãn; hoặc ghép 1--1 với $\mathrm{IoU}\ge 0{,}1$ và $\mathrm{IoU}\ge 0{,}5$.

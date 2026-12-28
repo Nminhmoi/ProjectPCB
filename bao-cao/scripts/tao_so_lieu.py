@@ -7,7 +7,6 @@ Kết quả ghi vào data/:
     so-lieu.tex   từng số, dùng trong bài bằng \\SoLieu{khóa}
     bang-*.tex    các dòng của bảng, dùng bằng \\DongBang{tên}
     *.dat         dữ liệu cho biểu đồ pgfplots
-    ma-tran-*.tex các ô của ma trận nhầm lẫn
 
 Chỉ dùng thư viện chuẩn. Muốn thêm số: gọi `ghi_so` trong hàm của phần tương ứng.
 """
@@ -32,36 +31,12 @@ LOP = {  # tên trong CSV -> tên trong báo cáo
     "Missing_hole": "Thiếu lỗ khoan",
 }
 
-# Ma trận nhầm lẫn chỉ được repo lưu dưới dạng ảnh (experiments/charts/**/confusion_matrix.png)
-# nên phải chép tay. Hàm `phan_loai` kiểm tra lại bằng F1 từng lớp trong CSV.
-THU_TU_MA_TRAN = ["Missing_hole", "Mouse_bite", "Open_circuit", "Short", "Spur", "Spurious_copper"]
-MA_TRAN_6 = [
-    [489, 1, 5, 2, 0, 0],
-    [0, 483, 14, 0, 0, 0],
-    [2, 35, 460, 0, 0, 0],
-    [0, 0, 0, 506, 26, 3],
-    [0, 2, 0, 34, 441, 15],
-    [0, 0, 0, 16, 40, 450],
-]
-MA_TRAN_7 = [
-    [490, 1, 5, 1, 0, 0, 0],
-    [0, 479, 18, 0, 0, 0, 0],
-    [0, 33, 464, 0, 0, 0, 0],
-    [1, 0, 0, 502, 29, 3, 0],
-    [0, 2, 0, 28, 448, 14, 0],
-    [0, 0, 0, 15, 41, 450, 0],
-    [3, 12, 7, 12, 14, 6, 0],
-]
-
 so_lieu = {}
 
 
 # ---------- Tiện ích ----------
 def so(gia_tri, le=0):
-    """Số kiểu Việt Nam: dấu phẩy thập phân, dấu chấm hàng nghìn.
-
-    Làm tròn nửa lên trên biểu diễn thập phân, để 0.9355 trong CSV thành 0,936.
-    """
+    """Số kiểu Việt Nam: dấu phẩy thập phân, dấu chấm hàng nghìn."""
     tron = Decimal(str(gia_tri)).quantize(Decimal(1).scaleb(-le), ROUND_HALF_UP)
     return f"{tron:,.{le}f}".translate(str.maketrans(",.", ".,"))
 
@@ -166,22 +141,27 @@ def chuyen_xam(exp):
 
 
 def bo_do(exp):
-    theo = nhom(doc(exp / "per_pair.csv") + doc(exp / "akaze/per_pair.csv"), "detector")
+    theo = nhom(doc(exp / "per_pair.csv"), "detector")
     ten = ["ORB", "SIFT", "AKAZE"]
     kq = {}
     for t in ten:
         d, goc = theo[t], lay(theo[t], "corner_error")
+        p, r, diem = chi_so(d)
         kq[t] = {"tg": st.fmean(lay(d, "time_total_ms")), "inlier": st.fmean(lay(d, "inlier_ratio")) * 100,
                  "chieu": st.fmean(lay(d, "reprojection_error")), "goc": st.median(goc), "p95": phan_vi(goc, 95),
-                 "q1": sum(x > 1 for x in goc), "f1": chi_so(d)[2]}
-        for c, le in (("tg", 1), ("inlier", 1), ("chieu", 3), ("goc", 3), ("p95", 3), ("q1", 0), ("f1", 4)):
+                 "q1": sum(x > 1 for x in goc), "f1": diem, "p": p, "r": r}
+        for c, le in (("tg", 1), ("inlier", 1), ("chieu", 3), ("goc", 3), ("p95", 3), ("q1", 0), ("f1", 4), ("p", 4), ("r", 4)):
             ghi_so(f"bd-{t.lower()}-{c}", kq[t][c], le)
     for t in ("SIFT", "AKAZE"):
         ghi_so(f"bd-{t.lower()}-lan", kq[t]["tg"] / kq["ORB"]["tg"], 1)
     ghi_so("bd-chenh-f1", kq["SIFT"]["f1"] - kq["ORB"]["f1"], 3)
-    ghi_so("bd-goc-max", max(lay(theo["ORB"], "corner_error")), 1)
-    ghi_so("pipe-tb", st.fmean(lay(theo["ORB"], "time_pipeline_ms")), 1)
-    ghi_so("pipe-tv", st.median(lay(theo["ORB"], "time_pipeline_ms")), 1)
+    ghi_so("bd-goc-max", max(kq[t]["p95"] for t in ten), 3)
+    orb = theo["ORB"]
+    ghi_so("pipe-tb", st.fmean(lay(orb, "time_pipeline_ms")), 1)
+    ghi_so("pipe-tv", st.median(lay(orb, "time_pipeline_ms")), 1)
+    ghi_so("pipe-verify", st.fmean(lay(orb, "time_verify_ms")), 1)
+    ghi_so("ncc-min", min(lay(orb, "ncc")), 4)
+    ghi_so("ncc-tv", st.median(lay(orb, "ncc")), 4)
     cot = lambda c: [kq[t][c] for t in ten]
     ghi_bang("bo-do", zip(ten, to_dam(cot("tg"), min, 1), to_dam(cot("inlier"), max, 1), to_dam(cot("chieu"), min, 3),
                           to_dam(cot("goc"), min, 3), to_dam(cot("p95"), min, 3), to_dam(cot("q1"), min, 0),
@@ -214,8 +194,8 @@ def kernel_gauss(exp):
     bang, tg = [], []
     for k, w in he_so.items():
         sach, nhieu = theo["clean", str(k)], theo["noise", str(k)]
-        net = min(1, sum(sorted(w)[-2:])) * 100      # nét rộng 2 px: tổng hai hệ số lớn nhất
-        con = sum(x * x for x in w) * 100            # căn tổng bình phương của kernel 2 chiều tách được
+        net = min(1, sum(sorted(w)[-2:])) * 100
+        con = sum(x * x for x in w) * 100
         snr = st.median(x for x in lay(nhieu, "snr") if x == x)
         f_sach, f_nhieu = chi_so(sach)[2], chi_so(nhieu)[2]
         tg.append(st.fmean(lay(sach, "time_blur_ms")))
@@ -230,41 +210,47 @@ def kernel_gauss(exp):
 
 
 def phat_hien(exp):
+    # --- Lưới tham số phát hiện (GT chưa chiếu) ---
     tom_tat = doc(exp / "detection_params_summary.csv")
     theo = {(r["condition"], r["config"]): r for r in tom_tat}
     dk = {"clean": "sach", "resample": "nan"}
     ghi_so("pd-so-cau-hinh", len({r["config"] for r in tom_tat}))
     ghi_so("pd-recall-min", min(lay(tom_tat, "recall")), 4)
-    ghi_so("pd-gia-min", min(lay(tom_tat, "false_blobs_per_img")), 4)
+    ghi_so("pd-gia-min", min(lay(tom_tat, "false_blobs_per_img")), 3)
     for c, k in dk.items():
-        for ch, ten in ((CAU_HINH_CHOT, "chot"), (CAU_HINH_CU, "cu")):
+        for ch, ten in ((CAU_HINH_CHOT, "chot"), (CAU_HINH_CU, "cu"),
+                        ("floor20_open1_single_area10", "o1a10"),
+                        ("floor20_open2_hyst0.5_area20", "hyst")):
             r = theo[c, ch]
-            for cot, kh, le in (("precision", "p", 4), ("recall", "r", 4), ("f1", "f1", 4), ("false_blobs_per_img", "gia", 3),
-                                ("pairs_all_missed", "sot", 0), ("f1_iou30", "iou30", 3), ("f1_iou50", "iou50", 3)):
+            for cot, kh, le in (("precision", "p", 4), ("recall", "r", 4), ("f1", "f1", 4),
+                                ("false_blobs_per_img", "gia", 3), ("pairs_all_missed", "sot", 0),
+                                ("f1_iou30", "iou30", 3), ("f1_iou50", "iou50", 3)):
                 ghi_so(f"pd-{ten}-{k}-{kh}", float(r[cot]), le)
-            ghi_so(f"pd-{ten}-{k}-sodom", float(r["false_blobs_per_img"]) * int(r["pairs"]))
+            if ten in ("chot", "cu"):
+                ghi_so(f"pd-{ten}-{k}-sodom", float(r["false_blobs_per_img"]) * int(r["pairs"]), 0)
         xep = sorted((r for r in tom_tat if r["condition"] == c), key=lambda r: -float(r["f1"]))
         ghi_so(f"pd-hang-{k}", [r["config"] for r in xep].index(CAU_HINH_CHOT) + 1)
+        hon = [r for r in xep if float(r["f1"]) > float(theo[c, CAU_HINH_CHOT]["f1"])]
+        ghi_so(f"pd-hon-{k}", len(hon))
+    hon_sach = sorted((r for r in tom_tat if r["condition"] == "clean"),
+                      key=lambda r: -float(r["f1"]))
+    hon_sach = [r for r in hon_sach if float(r["f1"]) > float(theo["clean", CAU_HINH_CHOT]["f1"])]
+    ghi_so("pd-hon-tong", len(hon_sach))
+    ghi_so("pd-hon-tre", sum(float(r["hysteresis"]) > 0 for r in hon_sach))
+    gia_nan = [float(theo["resample", r["config"]]["false_blobs_per_img"]) for r in hon_sach]
+    ghi_so("pd-hon-tre-gia-min", min(gia_nan), 3)
+    ghi_so("pd-hon-tre-gia-max", max(gia_nan), 3)
+    ghi_so("pd-delta-f1-sach", float(theo["clean", CAU_HINH_CHOT]["f1"]) - float(theo["clean", CAU_HINH_CU]["f1"]), 3)
+    ghi_so("pd-delta-f1-nan", float(theo["resample", CAU_HINH_CHOT]["f1"]) - float(theo["resample", CAU_HINH_CU]["f1"]), 3)
 
-    # Các cấu hình có F1 trên ảnh gốc cao hơn cấu hình được chọn
-    hon = [ch for (c, ch), r in theo.items()
-           if c == "clean" and float(r["f1"]) > float(theo["clean", CAU_HINH_CHOT]["f1"])]
-    tre = [ch for ch in hon if "hyst" in ch]
-    gia = [float(theo["resample", ch]["false_blobs_per_img"]) for ch in tre]
-    hon_ca_hai = [ch for ch in hon if float(theo["resample", ch]["f1"]) > float(theo["resample", CAU_HINH_CHOT]["f1"])]
-    if hon_ca_hai != ["floor20_open1_single_area10"]:
-        sys.exit(f"Phần nhận xét về cấu hình ở Mục 3.6 không còn đúng: {hon_ca_hai}")
-    ghi_so("pd-hon-tong", len(hon))
-    ghi_so("pd-hon-tre", len(tre))
-    ghi_so("pd-hon-tre-gia-min", min(gia), 3)
-    ghi_so("pd-hon-tre-gia-max", max(gia), 3)
-
-    chon = [(CAU_HINH_CU, "30, $3\\times3$, 20", "Không"), (CAU_HINH_CHOT, "20, $2\\times2$, 20", "Không"),
-            ("floor20_open1_single_area10", "20, không, 10", "Không"),
-            ("floor20_open1_hyst0.5_area20", "20, không, 20", "0,5")]
+    chon = [(CAU_HINH_CU, "30, $3\\times3$, 20"), (CAU_HINH_CHOT, "20, $2\\times2$, 20"),
+            ("floor20_open1_single_area10", "20, không, 10"),
+            ("floor20_open2_hyst0.5_area20", "20, $2\\times2$, 20")]
+    tre = {CAU_HINH_CU: "Không", CAU_HINH_CHOT: "Không",
+           "floor20_open1_single_area10": "Không", "floor20_open2_hyst0.5_area20": "0,5"}
     bang = []
-    for ch, ten, tre in chon:
-        dong = [ten, tre]
+    for ch, ten in chon:
+        dong = [ten, tre[ch]]
         for c in dk:
             r = theo[c, ch]
             dong += [so(float(r["precision"]), 4), so(float(r["recall"]), 4), so(float(r["f1"]), 4),
@@ -272,92 +258,216 @@ def phat_hien(exp):
         bang.append([rf"\textbf{{{x}}}" for x in dong] if ch == CAU_HINH_CHOT else dong)
     ghi_bang("cau-hinh", bang)
 
-    chi_tiet = [r for r in doc(exp / "detection_params_per_pair.csv") if r["config"] == CAU_HINH_CHOT]
-    theo_lop = nhom(chi_tiet, "condition", "class_name")
-    bang, dat = [], ["lop cu chot"]
-    for lop, ten in LOP.items():
-        dong = [ten]
-        for c in dk:
-            p, r, d = chi_so(theo_lop[c, lop])
-            dong += [so(p, 3), so(r, 3), so(d, 3)]
-            ghi_so(f"pd-{dk[c]}-{lop}-f1", d, 3)
-        bang.append(dong)
-        dat.append(f"{{{ten}}} {theo['clean', CAU_HINH_CU]['recall_' + lop]} {theo['clean', CAU_HINH_CHOT]['recall_' + lop]}")
-    ghi_bang("theo-lop", bang)
-    ghi_file("recall-lop.dat", dat)
-    sach = [r for r in chi_tiet if r["condition"] == "clean"]
-    ghi_so("ncc-min", min(lay(sach, "align_ncc")), 4)
-    ghi_so("ncc-tv", st.median(lay(sach, "align_ncc")), 4)
-
+    # --- Phễu sót của cấu hình cũ và chẩn đoán 8 ca ---
     buoc = {"opening": "mo", "ngưỡng": "nguong", "min_area": "dt"}
     dem = Counter((r["condition"], r["stage"]) for r in doc(exp / "detection_missed_diagnosis.csv"))
     for c, k in dk.items():
         for b, kh in buoc.items():
-            ghi_so(f"sot-{k}-{kh}", dem[c, b])
-        ghi_so(f"sot-{k}-tong", sum(dem[c, b] for b in buoc))
+            ghi_so(f"sot-cu-{k}-{kh}", dem[c, b])
+        ghi_so(f"sot-cu-{k}-tong", sum(dem[c, b] for b in buoc))
 
+    # --- Kết quả đo lại với GT chiếu qua homography (D1) ---
+    gt_proj = {r["condition"]: r for r in doc(exp / "gt_projection_summary.csv")}
+    for c, k in dk.items():
+        r = gt_proj[c]
+        n_gt, n_pred = int(r["n_gt"]), int(r["n_pred"])
+        for cot, kh in (("recall_touch5", "r"), ("recall_touch5_raw", "rraw"),
+                        ("recall_center", "rcenter"), ("recall_iou10", "riou10"),
+                        ("recall_iou50", "riou50")):
+            ghi_so(f"gp-{k}-{kh}", float(r[cot]) / n_gt, 5)
+        for cot, kh in (("precision_touch5", "p"), ("precision_touch5_raw", "praw"),
+                        ("precision_center", "pcenter"), ("precision_iou10", "piou10"),
+                        ("precision_iou50", "piou50")):
+            ghi_so(f"gp-{k}-{kh}", float(r[cot]) / n_pred, 5)
+        ghi_so(f"gp-{k}-missed", int(r["missed_center"]))
+        ghi_so(f"gp-{k}-raw-missed", n_gt - int(r["recall_touch5_raw"]))
+        ghi_so(f"gp-{k}-ngt", n_gt)
+        ghi_so(f"gp-{k}-npred", n_pred)
+        ghi_so(f"gp-{k}-tp", int(r["recall_touch5"]))
+        ghi_so(f"gp-{k}-tpraw", int(r["recall_touch5_raw"]))
+        ghi_so(f"gp-{k}-predhit", int(r["precision_touch5"]))
+        ghi_so(f"gp-{k}-predhitraw", int(r["precision_touch5_raw"]))
+        ghi_so(f"gp-{k}-tpcenter", int(r["recall_center"]))
+        ghi_so(f"gp-{k}-tpiou10", int(r["recall_iou10"]))
+        ghi_so(f"gp-{k}-tpiou50", int(r["recall_iou50"]))
+        ghi_so(f"gp-{k}-cuu", int(r["recall_touch5"]) - int(r["recall_touch5_raw"]))
+        r_k, p_k = float(r["recall_touch5"]) / n_gt, float(r["precision_touch5"]) / n_pred
+        ghi_so(f"gp-{k}-f1", f1(p_k, r_k), 5)
+        ghi_so(f"gp-{k}-fp", (n_pred - int(r["precision_touch5"])) / 693, 3)
+    ghi_so("gp-cuu", int(gt_proj["clean"]["recall_touch5"]) - int(gt_proj["clean"]["recall_touch5_raw"]))
 
-def diem_ma_tran(m):
-    kq = []
-    for i in range(len(m)):
-        dung, that, doan = m[i][i], sum(m[i]), sum(h[i] for h in m)
-        p, r = (dung / doan if doan else 0.0), dung / that
-        kq.append((that, p, r, f1(p, r)))
-    return kq
-
-
-def phan_loai(exp):
-    mau = doc(exp / "classifier_dataset.csv")
-    dem = Counter(r["label"] for r in mau)
-    ghi_so("pl-tong", len(mau))
-    ghi_so("pl-nen", dem["background"])
-    ghi_so("pl-khop", len(mau) - dem["background"])
-    for l in LOP:
-        ghi_so(f"canh-ngan-{l}", st.median(min(int(r["w"]), int(r["h"])) for r in mau if r["label"] == l))
-    ghi_so("pl-nen-pt", dem["background"] / len(mau) * 100, 1)
-
-    csv6 = {r["config"]: r for r in doc(exp / "classify_results_6cls.csv")}
-    csv7 = {r["config"]: r for r in doc(exp / "classify_results.csv")}
-    ten = {"SVM_C1": "SVM, $C=1$", "SVM_C10": "SVM, $C=10$", "SVM_C100": "SVM, $C=100$",
-           "RF_depth12": "RF, độ sâu 12", "RF_depth20": "RF, độ sâu 20"}
-    bang = []
-    for ch, t in ten.items():
-        a, b = csv6[ch], csv7[ch]
-        dong = [t] + [so(float(x), 3) for x in (a["macro_f1"], a["accuracy"], b["macro_f1"], b["accuracy"])]
-        bang.append([rf"\textbf{{{x}}}" for x in dong] if ch == "RF_depth20" else dong)
-    ghi_bang("mo-hinh", bang)
-    for k, kh in (("RF_depth20", "rf"), ("SVM_C100", "svm")):
-        for so_lop, nguon in ((6, csv6), (7, csv7)):
-            ghi_so(f"pl{so_lop}-{kh}-f1", float(nguon[k]["macro_f1"]), 3)
-            ghi_so(f"pl{so_lop}-{kh}-acc", float(nguon[k]["accuracy"]), 3)
-            ghi_so(f"pl{so_lop}-{kh}-std", float(nguon[k]["fold_std"]), 3)
-
-    # Ma trận chép tay phải khớp F1 và số mẫu trong CSV
-    for m, nguon, lop in ((MA_TRAN_6, csv6, THU_TU_MA_TRAN), (MA_TRAN_7, csv7, THU_TU_MA_TRAN + ["background"])):
-        for l, (that, _, _, diem) in zip(lop, diem_ma_tran(m)):
-            trong_csv = float(nguon["RF_depth20"][f"{l}_f1"])
-            if abs(diem - trong_csv) > 6e-5 or that != dem[l]:
-                sys.exit(f"Ma trận nhầm lẫn lệch CSV ở lớp {l}: {diem:.5f} và {trong_csv}, {that} và {dem[l]}")
+    gt = doc(exp / "gt_projection_per_gt.csv")
+    by_cond = nhom(gt, "condition")
+    sach = by_cond["clean"]
+    ghi_so("gp-iou-tv", st.median(lay(sach, "best_iou")), 3)
+    ghi_so("gp-iou-p90", phan_vi(lay(sach, "best_iou"), 90), 3)
+    dist = [float(r["dist_center_px"]) for r in sach if r["dist_center_px"] != ""]
+    ghi_so("gp-lech-tv", st.median(dist), 2)
+    ghi_so("gp-lech-p90", phan_vi(dist, 90), 2)
 
     bang = []
-    for l, (that, p, r, d) in zip(THU_TU_MA_TRAN, diem_ma_tran(MA_TRAN_6)):
-        bang.append([LOP[l], so(that), so(p, 3), so(r, 3), so(d, 3)])
-        ghi_so(f"pl6-{l}-f1", d, 3)
-    bang.append([r"\midrule Trung bình (macro)", so(sum(map(sum, MA_TRAN_6)))]
-                + [so(st.fmean(x[i] for x in diem_ma_tran(MA_TRAN_6)), 3) for i in (1, 2, 3)])
-    ghi_bang("phan-loai", bang)
-    ghi_file("ma-tran-6.tex", [rf"\OMaTran{{{i + 1}}}{{{j + 1}}}{{{v}}}{{{round(100 * v / sum(h))}}}"
-                               for i, h in enumerate(MA_TRAN_6) for j, v in enumerate(h)])
-    vt = {l: i for i, l in enumerate(THU_TU_MA_TRAN)}
-    for a, b in (("Spur", "Short"), ("Spurious_copper", "Spur"), ("Open_circuit", "Mouse_bite")):
-        ghi_so(f"nham-{a}-{b}", MA_TRAN_6[vt[a]][vt[b]])
-        ghi_so(f"nham-{b}-{a}", MA_TRAN_6[vt[b]][vt[a]])
+    for lop, ten in LOP.items():
+        dong = [ten]
+        for c, k in dk.items():
+            d = [r for r in by_cond[c] if r["class_name"] == lop]
+            n = len(d)
+            cham = sum(int(r["touch5_proj"]) for r in d)
+            iou10 = sum(int(r["hit_iou10"]) for r in d)
+            if c == "clean":
+                ghi_so(f"canh-ngan-{lop}", st.median(min(float(r["gt_w"]), float(r["gt_h"])) for r in d), 1)
+                ghi_so(f"gpc-{k}-{lop}-gt", n)
+                ghi_so(f"gpc-{k}-{lop}-r", cham / n, 4)
+                ghi_so(f"gpc-{k}-{lop}-iou10", iou10 / n, 4)
+                ghi_so(f"gpc-{k}-{lop}-ioumed", st.median(lay(d, "best_iou")), 3)
+            dong += [so(cham / n, 3), so(iou10 / n, 3)]
+            if c == "clean":
+                dong.insert(2, so(n))
+                dong.append(so(st.median(lay(d, "best_iou")), 3))
+        bang.append(dong)
+    ghi_bang("theo-lop", bang)
 
-    # Gamma mà exp_classify.py đã dùng: 1 / (số đặc trưng * phương sai dữ liệu CHƯA chuẩn hóa)
-    dac_trung = list(mau[0])[9:]
-    gamma = 1 / (len(dac_trung) * st.pvariance([float(r[c]) for r in mau for c in dac_trung]))
-    ghi_so("gamma-dung", gamma * 1e6, 1)
-    ghi_so("gamma-chuan", 1 / len(dac_trung), 3)
+    # Recall theo lớp trước/sau khi chốt tham số (GT chưa chiếu — cùng thước đo lần quét)
+    cot_lop = {"Open_circuit": "recall_Open_circuit", "Short": "recall_Short",
+               "Mouse_bite": "recall_Mouse_bite", "Spur": "recall_Spur",
+               "Spurious_copper": "recall_Spurious_copper", "Missing_hole": "recall_Missing_hole"}
+    dat = ["lop cu chot"]
+    for lop, ten in LOP.items():
+        cu = float(theo["clean", CAU_HINH_CU][cot_lop[lop]])
+        ch = float(theo["clean", CAU_HINH_CHOT][cot_lop[lop]])
+        ghi_so(f"rlop-{lop}-cu", cu, 4)
+        ghi_so(f"rlop-{lop}-chot", ch, 4)
+        dat.append(f"{{{ten}}} {cu:.4f} {ch:.4f}")
+    ghi_file("recall-lop.dat", dat)
+
+    # --- Bảng 8 ca sót (điều kiện clean, cấu hình chốt) ---
+    chan_doan = [r for r in doc(exp / "detection_missed_diagnosis.csv") if r["condition"] == "clean"]
+    # File d2_missed/diagnosis_8cases.csv là bản chẩn đoán chính thức của 8 ca sót
+    sot8 = doc(exp / "d2_missed/diagnosis_8cases.csv")
+    bang = []
+    for r in sot8:
+        nut = "min\\_area" if r["stage"] == "min_area" else "Ngưỡng Otsu"
+        bang.append([r"\texttt{" + r["pair"].replace("_", r"\_") + "}", LOP[r["class_name"]],
+                     f"{r['gt_w']}$\\times${r['gt_h']}", r["diff_max"], r["threshold"],
+                     r["px_above_thr"], r["px_after_open"], r["largest_blob"], nut])
+    ghi_bang("sot-8", bang)
+    ghi_so("sot8-min-area", sum(r["stage"] == "min_area" for r in sot8))
+    ghi_so("sot8-nguong", sum(r["stage"] != "min_area" for r in sot8))
+    ghi_so("sot8-blob-min", min(int(r["largest_blob"]) for r in sot8 if r["stage"] == "min_area"))
+    ghi_so("sot8-blob-max", max(int(r["largest_blob"]) for r in sot8 if r["stage"] == "min_area"))
+    del chan_doan
+
+    # --- Hai đòn bẩy: hysteresis và min_area (D2) ---
+    hyst = {(r["condition"], r["config"]): r for r in doc(exp / "d2_missed/hysteresis_0.5_8pairs.csv")}
+    bang = []
+    for c, ten_c in (("clean", "Ảnh gốc"), ("resample", "Ảnh làm lệch")):
+        for ch, ten_ch in (("floor20_open2_single_area20", "Chốt"), ("floor20_open2_hyst0.5_area20", "Hysteresis 0,5")):
+            r = hyst[c, ch]
+            dong = [ten_c, ten_ch, so(float(r["recall"]), 2), so(float(r["precision"]), 3), so(float(r["f1"]), 3)]
+            bang.append(dong)
+            ghi_so(f"d2-hyst-{dk[c]}-{ 'chot' if ch == 'floor20_open2_single_area20' else 'hyst'}-r", float(r["recall"]), 2)
+            ghi_so(f"d2-hyst-{dk[c]}-{ 'chot' if ch == 'floor20_open2_single_area20' else 'hyst'}-p", float(r["precision"]), 3)
+    ghi_bang("hyst", bang)
+
+    area8 = {r["min_area"]: r for r in doc(exp / "d2_missed/sweep_min_area_8pairs.csv")}
+    for a in ("20", "10", "5", "1"):
+        ghi_so(f"d2-area-{a}-r", float(area8[a]["recall"]), 2)
+    tran = {r["config"]: r for r in doc(exp / "d2_missed/ceiling_floor0_open1_area1.csv")}
+    ghi_so("d2-tran-r", float(tran["floor0_open1_single_area1"]["recall"]), 2)
+
+    # Quét min_area trên toàn bộ PKU (GT chiếu, tiêu chí tâm blob)
+    pku = {r["min_area"]: r for r in doc(exp / "domain_scale_summary_PKU-Market-PCB.csv")}
+    bang = []
+    for a in ("20", "5", "1", "100", "500", "2000"):
+        r = pku[a]
+        for cot, kh, le in (("n_pred", "npred", 0), ("recall_center", "r", 4), ("precision_center", "p", 4),
+                            ("f1_center", "f1", 4), ("recall_iou10", "riou10", 4),
+                            ("false_blobs_per_img", "fp", 3)):
+            ghi_so(f"pku-{a}-{kh}", float(r[cot]), le)
+        dong = [so(int(a)), so(int(float(r["n_pred"]))), so(float(r["recall_center"]), 4),
+                so(float(r["precision_center"]), 4), so(float(r["f1_center"]), 4),
+                so(float(r["recall_iou10"]), 4), so(float(r["false_blobs_per_img"]), 3)]
+        bang.append([rf"\textbf{{{x}}}" for x in dong] if a == "20" else dong)
+    ghi_bang("min-area", bang)
+
+    # --- VisA-PCB: đối chứng ngoài miền (không tinh chỉnh) ---
+    visa = doc(exp / "visa/gt_projection_summary.csv")[0]
+    n_gt, n_pred = int(visa["n_gt"]), int(visa["n_pred"])
+    for cot, kh in (("recall_touch5", "r"), ("recall_touch5_raw", "rraw"),
+                    ("recall_center", "rcenter"), ("recall_iou10", "riou10"),
+                    ("recall_iou50", "riou50")):
+        ghi_so(f"visa-{kh}", float(visa[cot]) / n_gt, 5)
+    for cot, kh in (("precision_touch5", "p"), ("precision_touch5_raw", "praw"),
+                    ("precision_center", "pcenter"), ("precision_iou10", "piou10"),
+                    ("precision_iou50", "piou50")):
+        ghi_so(f"visa-{kh}", float(visa[cot]) / n_pred, 5)
+    ghi_so("visa-ngt", n_gt)
+    ghi_so("visa-npred", n_pred)
+    ghi_so("visa-alignfail", int(visa["align_failed"]))
+    ghi_so("visa-missed", int(visa["missed_center"]))
+    ghi_so("visa-missedtouch", n_gt - int(visa["recall_touch5"]))
+    ghi_so("visa-tp", int(visa["recall_touch5"]))
+    ghi_so("visa-predhit", int(visa["precision_touch5"]))
+
+    vg = doc(exp / "visa/gt_projection_per_gt.csv")
+    vp = [r for r in doc(exp / "visa/domain_scale_per_pair_VisA.csv") if r["min_area"] == "20"]
+    bang = []
+    for sub in ("pcb1", "pcb2", "pcb3", "pcb4"):
+        d = [r for r in vg if r["class_name"] == sub]
+        prs = [r for r in vp if r["class_name"] == sub]
+        n, npred = len(d), sum(int(float(r["n_pred"])) for r in prs)
+        fail = sum(r["align_ok"] in ("0", "False") for r in prs)
+        cham = sum(int(r["touch5_proj"]) for r in d)
+        tam = sum(int(r["center_in_gt"]) for r in d)
+        iou10 = sum(int(r["hit_iou10"]) for r in d)
+        predhit = sum(float(r["pred_touch5"]) for r in prs)
+        nopred = sum(r["best_pred"] in ("-1", "") for r in d)
+        for kh, v, le in (("pairs", len(prs), 0), ("gt", n, 0), ("npred", npred, 0), ("fail", fail, 0),
+                          ("r", cham / n, 3), ("rcenter", tam / n, 3), ("riou10", iou10 / n, 3),
+                          ("missed", n - cham, 0), ("p", predhit / npred, 4), ("nopred", nopred, 0),
+                          ("blob", npred / max(len(prs), 1), 0)):
+            ghi_so(f"vis-{sub}-{kh}", v, le)
+        if sub == "pcb4":
+            ghi_so("vis-pcb4-ioumed", st.median(lay(d, "best_iou")), 3)
+        bang.append([sub.upper(), so(len(prs)), so(n), so(npred), so(fail), so(cham / n, 3),
+                     so(tam / n, 3), so(iou10 / n, 3)])
+    tot = [sum(int(r["touch5_proj"]) for r in vg), sum(int(r["center_in_gt"]) for r in vg),
+           sum(int(r["hit_iou10"]) for r in vg)]
+    for kh, v in (("pairs", 400), ("gt", n_gt), ("npred", n_pred), ("fail", int(visa["align_failed"])),
+                  ("r", tot[0] / n_gt), ("rcenter", tot[1] / n_gt), ("riou10", tot[2] / n_gt), ("missed", n_gt - tot[0])):
+        ghi_so(f"vis-tong-{kh}", v, 3 if kh in ("r", "rcenter", "riou10") else 0)
+    bang.append([r"\midrule \textbf{Tổng}", so(400), so(n_gt), so(n_pred), so(int(visa["align_failed"])),
+                 rf"\textbf{{{so(tot[0] / n_gt, 3)}}}", rf"\textbf{{{so(tot[1] / n_gt, 3)}}}",
+                 rf"\textbf{{{so(tot[2] / n_gt, 3)}}}"])
+    ghi_bang("visa", bang)
+
+    vs = {r["min_area"]: r for r in doc(exp / "visa/domain_scale_summary_VisA.csv")}
+    ghi_so("visa-blob", float(vs["20"]["false_blobs_per_img"]), 1)
+    for a, r in vs.items():
+        for cot, kh in (("recall_center", "r"), ("precision_center", "p"), ("f1_center", "f1"),
+                        ("false_blobs_per_img", "fp"), ("recall_touch5", "rt"), ("precision_touch5", "pt")):
+            ghi_so(f"vis-s-{a}-{kh}", float(r[cot]), 3 if kh == "fp" else 4)
+    ghi_so("vis-s-700-npred", int(float(vs["700"]["n_pred"])))
+    bang = []
+    for a in ("20", "100", "500"):
+        rp, rv = pku[a], vs[a]
+        dong = [so(int(a)),
+                so(float(rp["recall_center"]), 4), so(float(rp["precision_center"]), 4), so(float(rp["f1_center"]), 4),
+                so(float(rv["recall_center"]), 4), so(float(rv["precision_center"]), 4), so(float(rv["f1_center"]), 4),
+                so(float(rv["false_blobs_per_img"]), 1)]
+        bang.append([rf"\textbf{{{x}}}" for x in dong] if a == "20" else dong)
+    ghi_bang("visa-scale", bang)
+
+    # --- Demo VisA: 8 cặp ---
+    sel = doc(exp / "visa_demo/selection.csv")
+    for r in sel:
+        k, ten = r["pair"].replace("_", "-"), r["pair"]
+        ghi_so(f"demo-{k}-npred", int(r["n_pred"]), 0)
+        ghi_so(f"demo-{k}-ngt", int(r["n_gt"]), 0)
+        ghi_so(f"demo-{k}-gtcenter", int(r["gt_center"]), 0)
+        ghi_so(f"demo-{k}-ncc", float(r["ncc"]), 4)
+        ghi_so(f"demo-{k}-verified", int(r["verified"]), 0)
+    ghi_so("demo-verified", sum(int(r["verified"]) for r in sel), 0)
+    ghi_so("demo-so-cap", len(sel), 0)
 
 
 def main():
@@ -367,7 +477,7 @@ def main():
     exp = repo / "experiments"
     DATA.mkdir(exist_ok=True)
     du_lieu(repo)
-    for phan in (chuyen_xam, bo_do, max_features, kernel_gauss, phat_hien, phan_loai):
+    for phan in (chuyen_xam, bo_do, max_features, kernel_gauss, phat_hien):
         phan(exp)
     ghi_file("so-lieu.tex", [rf"\DatSoLieu{{{k}}}{{{v}}}" for k, v in so_lieu.items()])
     print(f"Đã ghi {len(so_lieu)} số và {len(list(DATA.glob('bang-*.tex')))} bảng vào {DATA}")

@@ -4,13 +4,13 @@
 
 \noindent\textbf{Mục đích.} Đồ án xây dựng một hệ thống nhận vào ảnh mẫu và ảnh kiểm tra của cùng một loại bo mạch, sau đó:
 \begin{itemize}
-  \item xác định vị trí các khuyết tật trên ảnh kiểm tra;
-  \item phân loại khuyết tật vào 6 nhóm: hở mạch, chập mạch, chuột cắn, gai đồng, đồng thừa và thiếu lỗ khoan;
-  \item lựa chọn thuật toán và tham số dựa trên số liệu đo, không dựa trên cảm tính.
+  \item xác định vị trí các khuyết tật trên ảnh kiểm tra dưới dạng hộp bao;
+  \item lựa chọn thuật toán và tham số dựa trên số liệu đo, không dựa trên cảm tính;
+  \item định lượng giới hạn của phương pháp qua các ca bị bỏ sót và qua một bộ dữ liệu khó hơn ngoài miền.
 \end{itemize}
 
-\noindent\textbf{Phạm vi.} Tên đề tài đề cập đến sản phẩm công nghiệp nói chung; báo cáo tập trung vào bo mạch in trần, dạng phẳng, chưa hàn linh kiện. Dữ liệu là bộ ảnh PKU-Market-PCB \cite{huang2019pcb}. Hệ thống chỉ dùng xử lý ảnh cổ điển và học máy truyền thống, không dùng học sâu.
+\noindent\textbf{Phạm vi.} Tên đề tài đề cập đến sản phẩm công nghiệp nói chung; báo cáo tập trung vào bo mạch in trần, dạng phẳng, chưa hàn linh kiện. Dữ liệu chính là bộ ảnh PKU-Market-PCB \cite{huang2019pcb}. Hệ thống chỉ dùng xử lý ảnh cổ điển, không dùng học máy hay học sâu, và không phát triển giao diện đồ họa; buổi bảo vệ demo bằng chương trình dòng lệnh \ma|main.py| và các notebook thực nghiệm. Bộ dữ liệu VisA-PCB được dùng làm đối chứng ngoài miền: mọi tham số chốt trên PKU và không tinh chỉnh trên VisA.
 
-\noindent\textbf{Phương pháp thực hiện.} Hệ thống theo hướng so sánh với ảnh mẫu. Mỗi quyết định kỹ thuật chính được khảo sát trên toàn bộ \SoLieu{ds-cap} cặp ảnh. Mã nguồn và số liệu gốc được lưu trong kho mã nguồn của nhóm \cite{projectpcb}.
+\noindent\textbf{Phương pháp thực hiện.} Hệ thống theo hướng so sánh với ảnh mẫu. Mỗi quyết định kỹ thuật chính được khảo sát trên toàn bộ \SoLieu{ds-cap} cặp ảnh. Kết quả phát hiện được đo lại với nhãn chuẩn chiếu qua homography về đúng hệ tọa độ của hộp dự đoán. Mã nguồn và số liệu gốc được lưu trong kho mã nguồn của nhóm \cite{projectpcb}.
 
 \noindent\textbf{Bố cục.} Chương 1 trình bày tổng quan và cơ sở lý thuyết. Chương 2 phân tích yêu cầu và thiết kế hệ thống. Chương 3 trình bày kết quả thực nghiệm, đối chiếu yêu cầu và phân tích hạn chế. Phần cuối là kết luận và hướng phát triển.

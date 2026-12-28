@@ -2,18 +2,18 @@
 
 \noindent\textbf{Kết quả đạt được.} So với mục đích đặt ra ở phần Mở đầu, đồ án đã đạt được các kết quả sau:
 \begin{itemize}
-  \item Xây dựng được quy trình định vị khuyết tật hoàn chỉnh, từ đọc ảnh, căn chỉnh, trừ ảnh đến khoanh vùng. Trên \SoLieu{ds-cap} cặp ảnh, bước phát hiện đạt F1 \SoLieu{pd-chot-sach-f1} với ảnh gốc và \SoLieu{pd-chot-nan-f1} với ảnh bị làm lệch rồi căn chỉnh lại, theo tiêu chí hộp bao chạm nhau.
-  \item Phân loại được 6 nhóm khuyết tật với macro F1 \SoLieu{pl6-rf-f1} bằng Random Forest và 14 đặc trưng hình dạng.
-  \item Lựa chọn thuật toán và tham số có số liệu đi kèm: ORB nhanh hơn SIFT \SoLieu{bd-sift-lan} lần trong khi F1 chỉ thấp hơn \SoLieu{bd-chenh-f1}; 2.000 đặc trưng cân bằng giữa độ chính xác và thời gian; giảm ngưỡng sàn và kích thước phép mở giúp giảm số cặp bị sót toàn bộ lỗi từ \SoLieu{pd-cu-sach-sot} xuống \SoLieu{pd-chot-sach-sot}~cặp.
+  \item Xây dựng được quy trình định vị khuyết tật hoàn chỉnh, từ đọc ảnh, căn chỉnh, trừ ảnh đến khoanh vùng, kèm chương trình dòng lệnh và bộ notebook thực nghiệm. Trên \SoLieu{ds-cap} cặp ảnh PKU với nhãn chiếu qua homography, bước phát hiện đạt $P=\SoLieu{gp-sach-p}$, $R_c=\SoLieu{gp-sach-r}$, $F_1=\SoLieu{gp-sach-f1}$ trên ảnh gốc và $P=\SoLieu{gp-nan-p}$, $R_c=\SoLieu{gp-nan-r}$, $F_1=\SoLieu{gp-nan-f1}$ trên ảnh bị làm lệch rồi căn chỉnh lại, theo tiêu chí hộp bao chạm nhau 5~px.
+  \item Lựa chọn thuật toán và tham số có số liệu đi kèm: ORB nhanh hơn SIFT \SoLieu{bd-sift-lan} lần và nhanh hơn AKAZE \SoLieu{bd-akaze-lan} lần trong khi F1 chỉ thấp hơn lần lượt \SoLieu{bd-chenh-f1}; 2.000 đặc trưng cân bằng giữa độ chính xác và thời gian; CLAHE giữ biên tốt nhất; kernel $3\times3$ giữ tương phản nét mảnh tốt hơn; giảm ngưỡng sàn và kích thước phép mở giúp giảm số cặp bị sót toàn bộ lỗi từ \SoLieu{pd-cu-sach-sot} xuống \SoLieu{pd-chot-sach-sot}~cặp và tăng recall từ \SoLieu{pd-cu-sach-r} lên \SoLieu{pd-chot-sach-r}.
+  \item Chẩn đoán định lượng \SoLieu{gp-sach-missed}/\SoLieu{gp-sach-ngt} ca còn sót: \SoLieu{sot8-min-area} ca do ngưỡng diện tích tối thiểu, \SoLieu{sot8-nguong} ca do ngưỡng Otsu toàn cục; đo được cái giá về precision của hai biến thể cứu lỗi (ngưỡng trễ và hạ diện tích tối thiểu).
+  \item Kiểm chứng ngoài miền trên VisA-PCB: cùng cấu hình chốt, không tinh chỉnh, recall còn \SoLieu{visa-r} nhưng precision giảm còn \SoLieu{visa-p}; phương pháp chuyển được ở mức phát hiện nhưng không chuyển được ở mức phân biệt. Kết quả cho thấy ngưỡng và điểm làm việc phải đổi theo miền ảnh.
 \end{itemize}
 
-\noindent\textbf{Hạn chế.} Hộp bao chỉ khoanh phần lõi của lỗi nên IoU thấp. Mô hình không nhận ra được báo động giả. Phân loại chưa được tích hợp vào chương trình và giao diện. Kết quả mới được kiểm chứng trên dữ liệu tổng hợp của \SoLieu{ds-bo} bo mạch, chưa có tập kiểm tra độc lập.
+\noindent\textbf{Hạn chế.} Hộp bao chỉ khoanh phần lõi của lỗi nên IoU thấp (trung vị \SoLieu{gp-iou-tv}, $F_1$@IoU$0{,}5$ chỉ \SoLieu{gp-sach-riou50}). Hệ thống không lọc được báo động giả theo ngữ cảnh, thể hiện rõ nhất trên VisA với \SoLieu{visa-blob} vùng giả/ảnh. Ngưỡng Otsu toàn cục bỏ sót một phần lỗi có vi sai nhỏ. Ảnh mẫu của VisA cố định nên một số cặp không vượt kiểm chứng NCC. Kết quả mới được kiểm chứng trên dữ liệu tổng hợp của \SoLieu{ds-bo} bo mạch, chưa có tập kiểm tra độc lập.
 
 \noindent\textbf{Hướng phát triển.} Các việc nên làm tiếp, xếp theo thứ tự ưu tiên:
 \begin{enumerate}
-  \item Nối mô hình phân loại vào chương trình chính và giao diện.
-  \item Đánh giá lại phân loại theo cách để riêng từng bo mạch, đồng thời chọn lại $\gamma$ cho SVM trên dữ liệu đã chuẩn hóa.
-  \item Mở rộng và gộp các vùng lỗi gần nhau để hộp bao sát với nhãn hơn.
-  \item Thu thập ảnh chụp thật với nhiều điều kiện sáng và góc chụp để kiểm tra độ bền của hệ thống.
-  \item Bổ sung mẫu báo động giả để mô hình học được lớp nền.
+  \item Gộp các vùng vi sai bị tách rời và nới hộp bao theo thống kê nhãn trên tập huấn luyện để hộp bao sát với nhãn hơn.
+  \item Thay ngưỡng Otsu toàn cục bằng ngưỡng cục bộ (adaptive/Sauvola) hoặc so sánh với ảnh tham chiếu chuẩn để cứu ca vi sai nhỏ như \ma|01_spurious_copper_13| và nhóm nhãn không có vùng dự đoán trên PCB4.
+  \item Thiết kế cơ chế lọc theo ngữ cảnh cấu trúc (đường mạch, linh kiện) mà không cần học máy, hoặc chỉ bật nhánh dự phòng SIFT khi NCC thấp và đánh giá trên nhiều ảnh mẫu hơn.
+  \item Thu thập ảnh chụp thật với nhiều điều kiện sáng, góc chụp và nhiều mẫu bo mạch để kiểm tra độ bền của hệ thống và tách tập kiểm tra độc lập.
 \end{enumerate}

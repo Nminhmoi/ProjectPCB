@@ -2,7 +2,7 @@
 
 - Nguồn: `https://github.com/Nminhmoi/ProjectPCB`, commit `cb07821` (18/11/2026).
 - Mọi số ở mục 2 được tính lại từ CSV, không chép từ `PROGRESS_REPORT.md`. Đường dẫn CSV tính từ `experiments/` trong repo, trừ khi ghi khác.
-- Trạng thái: **đã duyệt**. Khi viết, các phần được gộp thành 3 chương theo định dạng yêu cầu.
+- Trạng thái: **dàn ý cũ** (lập trên commit `cb07821`, còn phần phân loại/giao diện). Báo cáo cuối cùng đã bỏ phân loại và giao diện, cập nhật theo `main`; xem `main.pdf` và `sections/`.
 
 ## 1. Dàn ý
 

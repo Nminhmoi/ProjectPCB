@@ -3,9 +3,9 @@
 
 \section{Điều kiện đo}
 
-Các số liệu trong chương được tính lại từ file kết quả của từng thực nghiệm \cite{projectpcb}; lệnh chạy được nêu trong Phụ lục~\ref{app:lenh}. Cấu hình máy đo thời gian: \CanBoSung{CPU, RAM, hệ điều hành}.
+Các số liệu trong chương được tính lại từ file kết quả của từng thực nghiệm \cite{projectpcb}; lệnh chạy được nêu trong Phụ lục~\ref{app:lenh}. Cấu hình máy đo thời gian: Intel Core i7-13700H (14 nhân, 20 luồng), 31,7~GB RAM, Windows 11 Home; Python 3.14.3, OpenCV 5.0.0, NumPy 2.5.4.
 
-Các khảo sát ở Mục~\ref{sec:kq-bo-do} đến Mục~\ref{sec:kq-kernel} được thực hiện trước khi chốt tham số phát hiện, với ngưỡng sàn 30 và phép mở $3\times3$. Vì vậy, F1 trong các mục này chỉ dùng để so sánh các phương án trong cùng một bảng, không so sánh trực tiếp với kết quả cuối ở Mục~\ref{sec:kq-phat-hien}.
+Các khảo sát ở Mục~\ref{sec:kq-xam} đến Mục~\ref{sec:kq-kernel} được thực hiện trước khi chốt tham số phát hiện, với ngưỡng sàn 30 và phép mở $3\times3$. Vì vậy, F1 trong các mục này chỉ dùng để so sánh các phương án trong cùng một bảng, không so sánh trực tiếp với kết quả cuối ở Mục~\ref{sec:kq-phat-hien}. Từ Mục~\ref{sec:kq-phat-hien}, mọi kết quả phát hiện đều dùng cấu hình chốt (ngưỡng sàn 20, phép mở $2\times2$, diện tích tối thiểu 20~px) và thước đo nhãn chiếu qua homography.
 
 \section{Lựa chọn phương pháp chuyển ảnh xám}
 \label{sec:kq-xam}
@@ -30,7 +30,7 @@ Bốn phương án được so sánh bằng cách lọc Gauss $3\times3$ rồi n
 Ảnh gốc & Ảnh xám & Kênh $b^*$ & Kênh $a^*$ & Xám + CLAHE
 \end{tabular}\\[2pt]
 \includegraphics[width=\linewidth]{so-sanh-mask.png}
-\caption{Ảnh nhị phân của bốn phương pháp trên cùng một bo mạch}
+\caption{Ảnh gốc và ảnh nhị phân của bốn phương pháp trên cùng một bo mạch}
 \label{fig:mask}
 \end{figure}
 
@@ -55,9 +55,9 @@ Cần lưu ý đây là các chỉ số gián tiếp đo trên ảnh nhị phân
 \end{tabular}
 \end{table}
 
-SIFT và AKAZE căn chỉnh chính xác hơn rõ rệt: sai số góc trung vị của SIFT là \SoLieu{bd-sift-goc}~px, so với \SoLieu{bd-orb-goc}~px của ORB. Tuy nhiên, ORB nhanh hơn SIFT \SoLieu{bd-sift-lan} lần và nhanh hơn AKAZE \SoLieu{bd-akaze-lan} lần, trong khi F1 chỉ thấp hơn \SoLieu{bd-chenh-f1}. Lý do là phép trừ ảnh đã chấp nhận sai lệch $\pm2$~px, lớn hơn nhiều so với sai số của ORB. ORB vì vậy được chọn.
+SIFT và AKAZE căn chỉnh chính xác hơn rõ rệt: sai số góc trung vị của SIFT là \SoLieu{bd-sift-goc}~px, so với \SoLieu{bd-orb-goc}~px của ORB. Tuy nhiên, ORB nhanh hơn SIFT \SoLieu{bd-sift-lan} lần và nhanh hơn AKAZE \SoLieu{bd-akaze-lan} lần, trong khi F1 chỉ thấp hơn \SoLieu{bd-chenh-f1}. Lý do là phép trừ ảnh đã chấp nhận sai lệch $\pm2$~px, lớn hơn nhiều so với sai số của ORB. ORB vì vậy được chọn làm bộ đặc trưng mặc định; SIFT còn được giữ làm nhánh dự phòng tùy chọn khi ORB bị từ chối.
 
-Sai số góc lớn nhất của cả ba bộ đặc trưng đều khoảng \SoLieu{bd-goc-max}~px và rơi vào cùng một cặp ảnh. Đây là một trong 3 cặp lệch sẵn đã nêu ở Mục~\ref{sec:du-lieu}: homography ước lượng đúng, còn mốc so sánh của lần đo này chưa tính đến độ lệch có sẵn.
+Phân vị 95 của sai số góc lớn nhất trong ba bộ đặc trưng đều khoảng \SoLieu{bd-goc-max}~px. Giá trị này chịu ảnh hưởng của 3 cặp lệch sẵn đã nêu ở Mục~\ref{sec:du-lieu}: homography ước lượng đúng, còn mốc so sánh của lần đo này chưa tính đến độ lệch có sẵn.
 
 \section{Lựa chọn số đặc trưng}
 \label{sec:kq-max}
@@ -121,7 +121,7 @@ Không lọc ($1\times1$) cho kết quả kém nhất, đặc biệt trên ảnh
 
 \subsection{Nguyên nhân bỏ sót và lựa chọn tham số}
 
-Với cấu hình ban đầu (ngưỡng sàn 30, phép mở $3\times3$, diện tích tối thiểu 20~px), hệ thống bỏ sót \SoLieu{sot-sach-tong} lỗi trên ảnh gốc. Trong đó \SoLieu{sot-sach-mo} lỗi bị phép mở xóa mất, \SoLieu{sot-sach-nguong} lỗi không vượt ngưỡng và \SoLieu{sot-sach-dt} lỗi có diện tích quá nhỏ. Nguyên nhân chính vì vậy nằm ở bước nhị phân hóa và làm sạch, không phải ở căn chỉnh.
+Với cấu hình ban đầu (ngưỡng sàn 30, phép mở $3\times3$, diện tích tối thiểu 20~px) và cách đo cũ, hệ thống bỏ sót \SoLieu{sot-cu-sach-tong} lỗi trên ảnh gốc. Trong đó \SoLieu{sot-cu-sach-mo} lỗi bị phép mở xóa mất, \SoLieu{sot-cu-sach-nguong} lỗi không vượt ngưỡng và \SoLieu{sot-cu-sach-dt} lỗi có diện tích quá nhỏ. Nguyên nhân chính vì vậy nằm ở bước nhị phân hóa và làm sạch, không phải ở căn chỉnh.
 
 Nhóm khảo sát \SoLieu{pd-so-cau-hinh} cấu hình, kết hợp ngưỡng sàn, kích thước phép mở, ngưỡng trễ và diện tích tối thiểu. \autoref{tab:cau-hinh} trình bày các cấu hình tiêu biểu và \autoref{fig:recall} so sánh recall theo loại lỗi trước và sau khi chọn tham số. Ngưỡng trễ giữ thêm các điểm ảnh yếu nếu chúng nối với vùng vượt ngưỡng.
 
@@ -139,7 +139,7 @@ Nhóm khảo sát \SoLieu{pd-so-cau-hinh} cấu hình, kết hợp ngưỡng sà
 \end{tabular}
 \end{table}
 
-Cấu hình được chọn không có F1 cao nhất ở mọi điều kiện: nó xếp thứ \SoLieu{pd-hang-sach} trên ảnh gốc và thứ \SoLieu{pd-hang-nan} trên ảnh làm lệch. Trong \SoLieu{pd-hon-tong} cấu hình có F1 cao hơn trên ảnh gốc, \SoLieu{pd-hon-tre} cấu hình dùng ngưỡng trễ. Khi ảnh bị làm lệch, các cấu hình này có từ \SoLieu{pd-hon-tre-gia-min} đến \SoLieu{pd-hon-tre-gia-max} báo động giả trên mỗi ảnh, so với \SoLieu{pd-chot-nan-gia} của cấu hình được chọn. Chỉ một cấu hình có F1 cao hơn ở cả hai điều kiện, là cấu hình bỏ phép mở và giảm diện tích tối thiểu xuống 10~px (dòng thứ ba của \autoref{tab:cau-hinh}), nhưng mức chênh rất nhỏ và số báo động giả nhiều hơn. Cấu hình được chọn vì vậy cân bằng hơn. So với cấu hình ban đầu, recall trên ảnh gốc tăng từ \SoLieu{pd-cu-sach-r} lên \SoLieu{pd-chot-sach-r}, số cặp bị sót toàn bộ lỗi giảm từ \SoLieu{pd-cu-sach-sot} xuống \SoLieu{pd-chot-sach-sot}, còn precision gần như không đổi. Theo \autoref{fig:recall}, recall tăng ở mọi loại lỗi chưa đạt mức tối đa, nhiều nhất ở gai đồng và đồng thừa.
+Cấu hình được chọn không có F1 cao nhất ở mọi điều kiện: nó xếp thứ \SoLieu{pd-hang-sach} trên ảnh gốc và thứ \SoLieu{pd-hang-nan} trên ảnh làm lệch. Trong \SoLieu{pd-hon-tong} cấu hình có F1 cao hơn trên ảnh gốc, \SoLieu{pd-hon-tre} cấu hình dùng ngưỡng trễ. Khi ảnh bị làm lệch, các cấu hình này có từ \SoLieu{pd-hon-tre-gia-min} đến \SoLieu{pd-hon-tre-gia-max} báo động giả trên mỗi ảnh, so với \SoLieu{pd-chot-nan-gia} của cấu hình được chọn. Chỉ một cấu hình có F1 cao hơn ở cả hai điều kiện, là cấu hình bỏ phép mở và giảm diện tích tối thiểu xuống 10~px (dòng thứ ba của \autoref{tab:cau-hinh}), nhưng mức chênh rất nhỏ (F1 \SoLieu{pd-o1a10-sach-f1} so với \SoLieu{pd-chot-sach-f1} trên ảnh gốc) và số báo động giả nhiều hơn (\SoLieu{pd-o1a10-nan-gia} so với \SoLieu{pd-chot-nan-gia} trên ảnh làm lệch). Cấu hình được chọn vì vậy cân bằng hơn. So với cấu hình ban đầu, recall trên ảnh gốc tăng từ \SoLieu{pd-cu-sach-r} lên \SoLieu{pd-chot-sach-r}, số cặp bị sót toàn bộ lỗi giảm từ \SoLieu{pd-cu-sach-sot} xuống \SoLieu{pd-chot-sach-sot}, còn precision gần như không đổi. Theo \autoref{fig:recall}, recall tăng ở mọi loại lỗi chưa đạt mức tối đa, nhiều nhất ở gai đồng và đồng thừa.
 
 \begin{figure}[htbp]
 \input{figures/bieu-do-recall}
@@ -147,81 +147,170 @@ Cấu hình được chọn không có F1 cao nhất ở mọi điều kiện: n
 \label{fig:recall}
 \end{figure}
 
-\subsection{Kết quả theo loại lỗi}
+\subsection{Kết quả với nhãn chiếu qua homography}
 
-Với cấu hình được chọn, hệ thống đạt F1 \SoLieu{pd-chot-sach-f1} trên ảnh gốc và \SoLieu{pd-chot-nan-f1} trên ảnh làm lệch. Kết quả từng loại lỗi được trình bày trong \autoref{tab:theo-lop}.
+Với cấu hình chốt, bảng \autoref{tab:d1} trình bày kết quả đo lại sau khi chiếu nhãn chuẩn về hệ tọa độ ảnh mẫu. Việc chiếu nhãn cứu đúng \SoLieu{gp-cuu} lỗi bị tính oan theo cách đo cũ, cả ba đều nằm ở cặp lệch sẵn 47~px.
 
 \begin{table}[htbp]
-\caption{Kết quả phát hiện theo loại lỗi với cấu hình được chọn}
+\caption{Kết quả phát hiện với cấu hình chốt và nhãn chiếu qua homography}
+\label{tab:d1}
+\setlength\tabcolsep{5pt}\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Tiêu chí} & \multicolumn{3}{c}{\textbf{Ảnh gốc}} & \multicolumn{3}{c}{\textbf{Ảnh làm lệch}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & TP & $R_c$ & $P$ & TP & $R_c$ & $P$ \\ \midrule
+Chạm 5 px, nhãn chưa chiếu (cách đo cũ) & \SoLieu{gp-sach-tpraw} & \SoLieu{gp-sach-rraw} & \SoLieu{gp-sach-praw} & \SoLieu{gp-nan-tpraw} & \SoLieu{gp-nan-rraw} & \SoLieu{gp-nan-praw} \\
+Chạm 5 px, nhãn chiếu qua $\mathbf{H}$ & \SoLieu{gp-sach-tp} & \SoLieu{gp-sach-r} & \SoLieu{gp-sach-p} & \SoLieu{gp-nan-tp} & \SoLieu{gp-nan-r} & \SoLieu{gp-nan-p} \\
+Tâm vùng phát hiện nằm trong nhãn & \SoLieu{gp-sach-tpcenter} & \SoLieu{gp-sach-rcenter} & \SoLieu{gp-sach-pcenter} & \SoLieu{gp-nan-tpcenter} & \SoLieu{gp-nan-rcenter} & \SoLieu{gp-nan-pcenter} \\
+Ghép 1--1, $\mathrm{IoU}\ge 0{,}1$ & \SoLieu{gp-sach-tpiou10} & \SoLieu{gp-sach-riou10} & \SoLieu{gp-sach-piou10} & \SoLieu{gp-nan-tpiou10} & \SoLieu{gp-nan-riou10} & \SoLieu{gp-nan-piou10} \\
+Ghép 1--1, $\mathrm{IoU}\ge 0{,}5$ & \SoLieu{gp-sach-tpiou50} & \SoLieu{gp-sach-riou50} & \SoLieu{gp-sach-piou50} & \SoLieu{gp-nan-tpiou50} & \SoLieu{gp-nan-riou50} & \SoLieu{gp-nan-piou50} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theo tiêu chí chạm 5~px với nhãn đã chiếu, hệ thống đạt $P=\SoLieu{gp-sach-p}$, $R_c=\SoLieu{gp-sach-r}$ và $F_1=\SoLieu{gp-sach-f1}$ trên ảnh gốc; trên ảnh làm lệch rồi căn chỉnh lại là $P=\SoLieu{gp-nan-p}$, $R_c=\SoLieu{gp-nan-r}$ và $F_1=\SoLieu{gp-nan-f1}$. Recall này nghĩa là còn \SoLieu{gp-sach-missed}/\SoLieu{gp-sach-ngt} nhãn bị bỏ sót trên ảnh gốc và \SoLieu{gp-nan-missed}/\SoLieu{gp-nan-ngt} trên ảnh làm lệch; precision nghĩa là \SoLieu{gp-sach-fp} (ảnh gốc) và \SoLieu{gp-nan-fp} (ảnh làm lệch) vùng giả trên mỗi ảnh. Kết quả hai điều kiện gần nhau, cho thấy bước căn chỉnh không làm giảm đáng kể chất lượng phát hiện.
+
+\autoref{tab:theo-lop} chia kết quả theo loại khuyết tật. Gai đồng là loại duy nhất có recall chạm dưới 0,99, khớp với việc \SoLieu{sot8-min-area}/\SoLieu{gp-sach-missed} ca sót là gai đồng. Chập mạch được phát hiện đủ nhưng có recall theo IoU thấp nhất vì vết chập là đường dài, mảnh và vùng phát hiện chỉ phủ một đoạn. Ngược lại, đồng thừa và hở mạch có vùng vi sai dày, gọn nên tỉ lệ IoU cao hơn hẳn.
+
+\begin{table}[htbp]
+\caption{Kết quả phát hiện theo loại lỗi với cấu hình chốt và nhãn chiếu qua $\mathbf{H}$}
 \label{tab:theo-lop}
+\setlength\tabcolsep{4pt}\footnotesize
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-\textbf{Loại lỗi} & \multicolumn{3}{c}{\textbf{Ảnh gốc}} & \multicolumn{3}{c}{\textbf{Ảnh làm lệch}} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
- & $P$ & $R_c$ & $F_1$ & $P$ & $R_c$ & $F_1$ \\ \midrule
+\textbf{Loại lỗi} & \multicolumn{4}{c}{\textbf{Ảnh gốc}} & \multicolumn{2}{c}{\textbf{Ảnh làm lệch}} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+ & $R_c$ & GT & $R_c$@IoU$0{,}1$ & IoU trung vị & $R_c$ & $R_c$@IoU$0{,}1$ \\ \midrule
 \DongBang{theo-lop}
 \bottomrule
 \end{tabular}
 \end{table}
 
-Thiếu lỗ khoan có F1 cao nhất và gai đồng có F1 thấp nhất. Kết quả này phù hợp với bề dày của vùng khác biệt: cạnh ngắn của hộp bao có trung vị \SoLieu{canh-ngan-Missing_hole}~px với thiếu lỗ khoan, nhưng chỉ \SoLieu{canh-ngan-Spur}~px với gai đồng, nên gai đồng dễ bị xóa ở bước làm sạch hơn. Kết quả ở hai điều kiện gần nhau, cho thấy bước căn chỉnh không làm giảm đáng kể chất lượng phát hiện. \autoref{fig:ket-qua} minh họa kết quả trên một ảnh.
-
 \begin{figure}[htbp]
-\AnhHoacCho{ket-qua.jpg}{ảnh kết quả có khung khoanh lỗi, lấy từ thư mục results}
-\caption{Kết quả phát hiện khuyết tật trên một ảnh kiểm tra}
+\includegraphics[width=\linewidth]{ket-qua.jpg}
+\caption{Kết quả phát hiện khuyết tật trên một ảnh kiểm tra (khung khoanh là vùng vi sai được phát hiện)}
 \label{fig:ket-qua}
 \end{figure}
 
 \subsection{Độ khít của hộp bao}
 
-Khi yêu cầu hộp dự đoán trùng với hộp nhãn, F1 trên ảnh gốc giảm còn \SoLieu{pd-chot-sach-iou30} với IoU từ 0,3 và \SoLieu{pd-chot-sach-iou50} với IoU từ 0,5. Có hai nguyên nhân. Hộp nhãn được vẽ rộng, bao cả vùng xung quanh lỗi, như khung xanh ở \autoref{fig:kernel}. Trong khi đó, phép trừ có dung sai làm vùng khác biệt co lại khoảng 2~px mỗi phía, chỉ còn phần lõi. Hệ thống vì vậy phù hợp để chỉ ra vị trí lỗi, chưa phù hợp để đo kích thước lỗi.
+Khi yêu cầu hộp dự đoán trùng với hộp nhãn, recall trên ảnh gốc giảm còn \SoLieu{gp-sach-riou10} với IoU từ 0,1 (precision \SoLieu{gp-sach-piou10}) và \SoLieu{gp-sach-riou50} với IoU từ 0,5. Tâm vùng phát hiện lệch nhãn trung vị \SoLieu{gp-lech-tv}~px (phân vị 90 \SoLieu{gp-lech-p90}~px), tức hệ thống chỉ đúng chỗ, nhưng IoU tốt nhất trung vị chỉ đạt \SoLieu{gp-iou-tv} (phân vị 90 \SoLieu{gp-iou-p90}). Có hai nguyên nhân. Hộp nhãn được vẽ rộng, bao cả vùng xung quanh lỗi, như khung xanh ở \autoref{fig:kernel}. Trong khi đó, phép trừ có dung sai làm vùng khác biệt co lại khoảng 2~px mỗi phía, chỉ còn phần lõi; với lỗi dạng đường dài như chập mạch, blob chỉ phủ một đoạn. Hệ thống vì vậy phù hợp để chỉ ra vị trí lỗi, chưa phù hợp để đo kích thước lỗi.
 
 \subsection{Thời gian xử lý}
 
-Với ORB, toàn bộ quá trình từ căn chỉnh đến phát hiện mất trung bình \SoLieu{pipe-tb}~ms và trung vị \SoLieu{pipe-tv}~ms cho mỗi cặp ảnh. Số liệu này được đo trước khi bổ sung bước kiểm chứng NCC; bước này tốn thêm khoảng 38~ms theo ghi nhận của nhóm \cite{projectpcb}. Trên ảnh gốc, NCC thấp nhất là \SoLieu{ncc-min}, nên ngưỡng 0,90 không từ chối cặp nào và chỉ đóng vai trò chặn các trường hợp căn chỉnh hỏng.
+Trong lần đo cấu hình chốt trên \SoLieu{ds-cap} cặp, khối căn chỉnh (gồm cả kiểm chứng NCC) mất trung bình \SoLieu{bd-orb-tg}~ms; toàn bộ quá trình từ căn chỉnh đến phát hiện mất trung bình \SoLieu{pipe-tb}~ms và trung vị \SoLieu{pipe-tv}~ms cho mỗi cặp ảnh. Thời gian kiểm chứng NCC riêng là \SoLieu{pipe-verify}~ms. NCC thấp nhất trên ảnh gốc là \SoLieu{ncc-min} (trung vị \SoLieu{ncc-tv}), nên ngưỡng 0,90 không từ chối cặp nào và chỉ đóng vai trò chặn các trường hợp căn chỉnh hỏng.
 
-\section{Kết quả phân loại}
-\label{sec:kq-phan-loai}
+\section{Phân tích lỗi còn sót}
+\label{sec:kq-sot}
 
-Bước phát hiện tạo ra \SoLieu{pl-tong} mẫu, gồm \SoLieu{pl-khop} mẫu thuộc 6 loại lỗi và \SoLieu{pl-nen} mẫu nền (\SoLieu{pl-nen-pt}\%). Các mô hình được đánh giá với hai bài toán: chỉ phân loại 6 loại lỗi, và phân loại 7 lớp khi thêm lớp nền. Kết quả được trình bày trong \autoref{tab:mo-hinh}.
+Phễu số lượng trên ảnh gốc là \SoLieu{sot-cu-sach-tong} nhãn sót với cấu hình cũ, giảm còn \SoLieu{gp-sach-raw-missed} theo cách đo cũ và còn \SoLieu{gp-sach-missed} sau khi chiếu nhãn qua $\mathbf{H}$ với cấu hình chốt. Trên ảnh làm lệch, phễu tương ứng là \SoLieu{sot-cu-nan-tong} $\to$ \SoLieu{gp-nan-raw-missed} $\to$ \SoLieu{gp-nan-missed}. \autoref{tab:sot-8} chẩn đoán từng ca trong \SoLieu{gp-sach-missed} nhãn còn sót ở điều kiện ảnh gốc.
 
 \begin{table}[htbp]
-\caption[Kết quả các mô hình phân loại]{Kết quả các mô hình phân loại (kiểm định chéo 5 phần)}
-\label{tab:mo-hinh}
-\begin{tabular}{@{}lrrrr@{}}
+\caption{Chẩn đoán các ca còn sót với cấu hình chốt trên ảnh gốc}
+\label{tab:sot-8}
+\setlength\tabcolsep{3.5pt}\footnotesize
+\begin{tabular}{@{}llrrrrrrl@{}}
 \toprule
-\textbf{Mô hình} & \multicolumn{2}{c}{\textbf{6 lớp}} & \multicolumn{2}{c}{\textbf{7 lớp (có nền)}} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
- & \textbf{Macro F1} & \textbf{Độ chính xác} & \textbf{Macro F1} & \textbf{Độ chính xác} \\ \midrule
-\DongBang{mo-hinh}
+\textbf{Cặp} & \textbf{Lớp} & \textbf{GT} & \textbf{max} & \textbf{Ngưỡng} & \textbf{Vượt} & \textbf{Sau mở} & \textbf{Blob} & \textbf{Nút thắt} \\
+ & & $(w\times h)$ & \textbf{vi sai} & \textbf{Otsu} & \textbf{ngưỡng} & & \textbf{lớn nhất} & \\ \midrule
+\DongBang{sot-8}
 \bottomrule
 \end{tabular}
 \end{table}
 
-Random Forest với độ sâu 20 cho kết quả tốt nhất, macro F1 \SoLieu{pl6-rf-f1} với độ lệch chuẩn giữa 5 phần là \SoLieu{pl6-rf-std}. Kết quả của SVM trong bảng \emph{chưa phản ánh đúng khả năng của phương pháp}. Trong thực nghiệm này, $\gamma$ được tính từ phương sai của dữ liệu chưa chuẩn hóa, cho giá trị khoảng \SoLieu{gamma-dung}$\,\cdot\,10^{-6}$, trong khi SVM được huấn luyện trên dữ liệu đã chuẩn hóa; cùng công thức trên dữ liệu đã chuẩn hóa cho $\gamma\approx{}$\SoLieu{gamma-chuan}. Với $\gamma$ quá nhỏ, kernel RBF gần như không phân biệt được các mẫu. Vì vậy, bảng này chỉ cho thấy Random Forest đáp ứng yêu cầu, chưa đủ cơ sở để kết luận Random Forest tốt hơn SVM.
+Trong \SoLieu{sot8-min-area}/\SoLieu{gp-sach-missed} ca có nút thắt là \ma|min_area|, vết lỗi vẫn có tín hiệu nhưng sau phép mở vùng liên thông lớn nhất chỉ còn \SoLieu{sot8-blob-min}--\SoLieu{sot8-blob-max}~px, nhỏ hơn ngưỡng diện tích 20~px nên bị lọc. Gai đồng là vết kim loại mảnh nên phép mở $2\times2$ và ngưỡng toàn cục ăn mòn gần hết đốm; xét theo hộp nhãn, cạnh ngắn trung vị của gai đồng là \SoLieu{canh-ngan-Spur}~px, không nhỏ hơn hẳn các lớp khác, nên nguyên nhân nằm ở bề dày vùng khác biệt chứ không ở kích thước hộp nhãn. Ca còn lại (\SoLieu{sot8-nguong} ca) có giá trị vi sai lớn nhất trong hộp nhãn đúng bằng ngưỡng Otsu của ảnh nên không có điểm ảnh nào vượt ngưỡng; đây là giới hạn của ngưỡng toàn cục, không phải của bước lọc diện tích.
 
-Kết quả từng loại lỗi của mô hình tốt nhất được trình bày trong \autoref{tab:phan-loai} và ma trận nhầm lẫn ở \autoref{fig:ma-tran}.
+Nhóm đo hai biến thể đơn lẻ trên đúng nhóm ca sót và trên toàn bộ dữ liệu để lượng hóa cái giá của việc cứu thêm lỗi. Biến thể thứ nhất thêm ngưỡng trễ 0,5 (giữ các điểm ảnh yếu nối với vùng vượt ngưỡng), giữ nguyên diện tích tối thiểu 20~px (\autoref{tab:hyst}). Biến thể thứ hai chỉ hạ diện tích tối thiểu, được quét trên toàn bộ dữ liệu với thước đo nhãn chiếu (\autoref{tab:min-area}).
 
 \begin{table}[htbp]
-\caption{Kết quả phân loại 6 loại lỗi bằng Random Forest}
-\label{tab:phan-loai}
-\begin{tabular}{@{}lrrrr@{}}
+\caption{Hiệu quả của ngưỡng trễ 0,5 trên \SoLieu{gp-sach-missed} cặp có nhãn còn sót}
+\label{tab:hyst}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-\textbf{Loại lỗi} & \textbf{Số mẫu} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\ \midrule
-\DongBang{phan-loai}
+\textbf{Điều kiện} & \textbf{Cấu hình} & \textbf{Recall} & \textbf{Precision} & \textbf{F1} \\ \midrule
+\DongBang{hyst}
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{table}[htbp]
+\caption{Quét diện tích tối thiểu trên toàn bộ PKU (ảnh gốc, nhãn chiếu qua $\mathbf{H}$, tiêu chí tâm vùng)}
+\label{tab:min-area}
+\setlength\tabcolsep{4pt}\footnotesize
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{Diện tích} & \textbf{Số hộp} & \textbf{Recall} & \textbf{Precision} & \textbf{F1} & \textbf{$R_c$@IoU$0{,}1$} & \textbf{Giả/ảnh} \\ \midrule
+\DongBang{min-area}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngưỡng trễ giúp recall trên nhóm ca sót tăng từ \SoLieu{d2-hyst-sach-chot-r} lên \SoLieu{d2-hyst-sach-hyst-r} trên ảnh gốc và từ \SoLieu{d2-hyst-nan-chot-r} lên \SoLieu{d2-hyst-nan-hyst-r} trên ảnh làm lệch, nhưng precision giảm khi ảnh làm lệch (\SoLieu{d2-hyst-nan-chot-p} $\to$ \SoLieu{d2-hyst-nan-hyst-p}). Hạ diện tích tối thiểu trên nhóm ca sót đưa recall từ \SoLieu{d2-area-20-r} lên \SoLieu{d2-area-10-r}, \SoLieu{d2-area-5-r} và \SoLieu{d2-area-1-r}; trần lý thuyết với phép mở $1\times1$ và diện tích 1~px đạt recall \SoLieu{d2-tran-r}. Trên toàn bộ \SoLieu{ds-cap} cặp (\autoref{tab:min-area}), hạ diện tích xuống 5 hoặc 1~px gần như không đổi F1 (0,9905 $\to$ 0,9907) nhưng thêm hộp dự đoán và tăng vùng giả từ \SoLieu{pku-20-fp} lên \SoLieu{pku-1-fp} mỗi ảnh.
+
+Như vậy \SoLieu{sot8-min-area}/\SoLieu{gp-sach-missed} ca sót có thể cứu được bằng một trong hai biến thể, còn \SoLieu{sot8-nguong}/\SoLieu{gp-sach-missed} ca là giới hạn của ngưỡng Otsu toàn cục. Cả hai biến thể đều đổi precision và số vùng giả lấy recall, và lợi ích F1 không còn rõ trên ảnh làm lệch. Nhóm vì vậy giữ nguyên cấu hình chốt để số liệu ổn định, còn hai biến thể được trình bày như các điểm làm việc đo được.
+
+\section{Đối chứng ngoài miền trên VisA-PCB}
+\label{sec:kq-visa}
+
+Chạy nguyên cấu hình chốt trên \SoLieu{vis-tong-pairs} cặp VisA-PCB tạo ra \SoLieu{vis-tong-npred} hộp dự đoán cho \SoLieu{vis-tong-gt} nhãn; có \SoLieu{vis-tong-fail} cặp không căn chỉnh được. \autoref{tab:visa} chia theo bốn nhóm ảnh.
+
+\begin{table}[htbp]
+\caption{Kết quả trên VisA-PCB theo nhóm ảnh (cấu hình chốt của PKU, không tinh chỉnh)}
+\label{tab:visa}
+\setlength\tabcolsep{4pt}\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Cặp} & \textbf{GT} & \textbf{Hộp dự đoán} & \textbf{Căn chỉnh lỗi} & $R_c$ (chạm) & $R_c$ (tâm) & $R_c$@IoU$0{,}1$ \\ \midrule
+\DongBang{visa}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Kết quả VisA-PCB theo bốn tiêu chí so khớp (nhãn chiếu qua $\mathbf{H}$)}
+\label{tab:visa-tc}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Recall} & \textbf{Precision} \\ \midrule
+Chạm 5 px, nhãn chiếu $\mathbf{H}$ & \SoLieu{visa-r} & \SoLieu{visa-p} \\
+Tâm vùng phát hiện nằm trong nhãn & \SoLieu{visa-rcenter} & \SoLieu{visa-pcenter} \\
+Ghép 1--1, $\mathrm{IoU}\ge 0{,}1$ & \SoLieu{visa-riou10} & \SoLieu{visa-piou10} \\
+Ghép 1--1, $\mathrm{IoU}\ge 0{,}5$ & \SoLieu{visa-riou50} & \SoLieu{visa-piou50} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+So với PKU ($R=\SoLieu{gp-sach-r}$, $P=\SoLieu{gp-sach-p}$), recall trên VisA vẫn đạt \SoLieu{visa-r} nhưng precision sụp còn \SoLieu{visa-p}, tương ứng \SoLieu{visa-blob} vùng giả trên mỗi ảnh. Tức phương pháp chuyển được ở mức phát hiện nhưng không chuyển được ở mức phân biệt. Ba bằng chứng định lượng làm rõ nguyên nhân:
+\begin{enumerate}
+  \item \textbf{Không phải lỗi căn chỉnh.} Chỉ \SoLieu{vis-pcb1-fail}/\SoLieu{vis-pcb1-pairs} cặp của nhóm PCB1 căn chỉnh thất bại, ba nhóm còn lại không có ca nào. Lưu ý cột \ma|align_ok| trong file kết quả chỉ ghi nhận homography hợp lệ, không đồng nghĩa đã vượt kiểm chứng NCC 0,90.
+  \item \textbf{Vi sai nền bị phát hiện hàng loạt.} Nhóm PCB2 sinh trung bình \SoLieu{vis-pcb2-blob} hộp dự đoán trên mỗi ảnh với precision \SoLieu{vis-pcb2-p}; recall \SoLieu{vis-pcb2-r} ở đó là vô nghĩa vì gần như mọi vùng của ảnh đều bị đánh dấu. Nhóm PCB4 tốt hơn nhưng precision cũng chỉ \SoLieu{vis-pcb4-p}. Nguyên nhân là đường mạch và linh kiện dày đặc, bóng và viền linh kiện tạo khác biệt sau khi căn chỉnh, trong khi ngưỡng Otsu toàn cục không phân biệt được với lỗi thật.
+  \item \textbf{Có lớp lỗi nằm dưới ngưỡng toàn cục.} Ở nhóm PCB4, \SoLieu{vis-pcb4-nopred}/\SoLieu{vis-pcb4-gt} nhãn không chạm bất kỳ vùng dự đoán nào và IoU tốt nhất trung vị toàn nhóm chỉ \SoLieu{vis-pcb4-ioumed}; các lỗi kiểu sai hoặc thiếu linh kiện tạo vi sai nhỏ hơn nhiễu nền, cùng cơ chế với ca \ma|01_spurious_copper_13| ở Mục~\ref{sec:kq-sot} nhưng ở quy mô lớn hơn.
+\end{enumerate}
 
 \begin{figure}[htbp]
-\input{figures/ma-tran-nham-lan}
-\caption[Ma trận nhầm lẫn của Random Forest trên 6 loại lỗi]{Ma trận nhầm lẫn của Random Forest trên 6 loại lỗi; màu đậm theo tỉ lệ trong hàng}
-\label{fig:ma-tran}
+\includegraphics[width=\linewidth]{visa-panel.jpg}
+\caption[Minh họa quy trình trên một cặp VisA-PCB]{Minh họa quy trình trên cặp \texttt{pcb1\_086} của VisA-PCB: ảnh mẫu, ảnh kiểm tra với nhãn, cặp đặc trưng ORB, ảnh bàn cờ, bản đồ vi sai, mặt nạ sau phép mở, vùng dự đoán và số liệu. Hàng trăm khung dự đoán phủ gần hết ảnh trong khi nhãn chỉ có một vùng}
+\label{fig:visa-panel}
 \end{figure}
 
-Các nhầm lẫn tập trung trong hai nhóm. Nhóm thứ nhất là các lỗi thừa đồng: đồng thừa bị nhận thành gai đồng (\SoLieu{nham-Spurious_copper-Spur} mẫu), gai đồng thành chập mạch (\SoLieu{nham-Spur-Short} mẫu) và ngược lại (\SoLieu{nham-Short-Spur} mẫu). Nhóm thứ hai là các lỗi thiếu đồng: hở mạch thành chuột cắn (\SoLieu{nham-Open_circuit-Mouse_bite} mẫu). Trong mỗi nhóm, phần lõi của lỗi có hình dạng gần giống nhau. Sự khác biệt nằm ở quan hệ với đường mạch xung quanh, ví dụ gai đồng chỉ chạm một đường mạch còn chập mạch nối hai đường, nhưng 14 đặc trưng hiện tại chưa mô tả thông tin này.
+\autoref{tab:visa-scale} quét diện tích tối thiểu trên cả hai bộ dữ liệu với cùng tiêu chí tâm vùng. Hai miền ngược chiều nhau: trên PKU, nâng diện tích tối thiểu lên 500~px làm recall rơi từ \SoLieu{pku-20-r} xuống \SoLieu{pku-500-r} (và lên 2.000~px chỉ còn \SoLieu{pku-2000-r}); trên VisA, nới diện tích là cách duy nhất kéo precision lên, F1 đạt đỉnh ở mức 700~px với recall \SoLieu{vis-s-700-r}, precision \SoLieu{vis-s-700-p} và F1 \SoLieu{vis-s-700-f1} (vẫn dưới một phần sáu F1 của PKU) rồi giảm khi tăng tiếp. Không tồn tại một ngưỡng dùng chung cho hai miền.
 
-Khi thêm lớp nền, macro F1 giảm còn \SoLieu{pl7-rf-f1} vì mô hình không nhận ra được mẫu nền nào. Với chỉ \SoLieu{pl-nen} mẫu, lớp này quá nhỏ để học. Do đó, mô hình không loại bỏ được báo động giả: mọi vùng được phát hiện đều nhận một nhãn lỗi.
+\begin{table}[htbp]
+\caption{Điểm làm việc theo diện tích tối thiểu trên hai bộ dữ liệu (tiêu chí tâm vùng)}
+\label{tab:visa-scale}
+\setlength\tabcolsep{4pt}\footnotesize
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\multirow{2}{*}{\textbf{Diện tích}} & \multicolumn{3}{c}{\textbf{PKU-Market-PCB}} & \multicolumn{4}{c}{\textbf{VisA-PCB}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-8}
+ & \textbf{Recall} & \textbf{Precision} & \textbf{F1} & \textbf{Recall} & \textbf{Precision} & \textbf{F1} & \textbf{Giả/ảnh} \\ \midrule
+\DongBang{visa-scale}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tám cặp VisA tiêu biểu được dựng panel để minh họa trực quan quy trình (\autoref{fig:visa-panel}). Trong \SoLieu{demo-so-cap} cặp, \SoLieu{demo-verified} cặp vượt kiểm chứng NCC 0,90; hai cặp còn lại thuộc nhóm PCB1 có NCC \SoLieu{demo-pcb1-086-ncc} (\ma|pcb1_086|) và \SoLieu{demo-pcb1-051-ncc} (\ma|pcb1_051|) do ảnh mẫu chỉ là một ảnh \emph{Normal} cố định còn ảnh kiểm tra là lần chụp khác. Khi bật dự phòng SIFT cho \ma|pcb1_086|, NCC tăng lên 0,9144 và cặp này vượt kiểm chứng, minh họa định lượng cho thiết kế ``ORB mặc định, SIFT chỉ khi bị từ chối''. Ví dụ \ma|pcb1_086| có \SoLieu{demo-pcb1-086-npred} hộp dự đoán cho \SoLieu{demo-pcb1-086-ngt} nhãn, còn \ma|pcb4_014| có \SoLieu{demo-pcb4-014-npred} hộp dự đoán cho \SoLieu{demo-pcb4-014-ngt} nhãn.
 
 \section{Đối chiếu với yêu cầu}
 \label{sec:doi-chieu}
@@ -231,27 +320,29 @@ Khi thêm lớp nền, macro F1 giảm còn \SoLieu{pl7-rf-f1} vì mô hình kh�
 \begin{table}[htbp]
 \caption{Đối chiếu kết quả với yêu cầu}
 \label{tab:doi-chieu}
-\begin{tabularx}{\linewidth}{@{}P{1.1cm}P{3.6cm}LP{2.4cm}@{}}
-\toprule
+\begin{tabularx}{\linewidth}{@{}P{1.1cm}P{3.4cm}LP{2.4cm}@{}} \toprule
 \textbf{Mã} & \textbf{Yêu cầu} & \textbf{Kết quả} & \textbf{Đánh giá} \\ \midrule
-YC1 & Quy trình đầy đủ & Chạy được đến bước phát hiện; phân loại chưa được gọi từ chương trình & Đạt một phần \\
+YC1 & Quy trình đầy đủ & Chạy được từ đọc ảnh đến xuất hộp bao, ảnh cắt và ảnh kết quả; kèm script thực nghiệm và notebook & Đạt \\
 YC2 & Sai số tái chiếu $<1{,}5$~px & \SoLieu{bd-orb-chieu}~px với ORB & Đạt \\
-YC3 & Recall $\ge 0{,}90$ & \SoLieu{pd-chot-sach-r} (ảnh gốc), \SoLieu{pd-chot-nan-r} (ảnh làm lệch), theo tiêu chí hộp bao chạm nhau & Đạt \\
-YC4 & F1 phân loại $\ge 0{,}80$ & \SoLieu{pl6-rf-f1} với 6 loại lỗi; \SoLieu{pl7-rf-f1} khi thêm lớp nền & Đạt với 6 loại lỗi \\
-YC5 & Giao diện & Hiển thị đủ các ảnh và vùng lỗi, chưa hiển thị loại lỗi & Đạt một phần \\
+YC3 & Recall $\ge 0{,}90$ & \SoLieu{gp-sach-r} (ảnh gốc), \SoLieu{gp-nan-r} (ảnh làm lệch), theo tiêu chí chạm 5~px với nhãn chiếu & Đạt \\
+YC4 & Phân tích lỗi & Chẩn đoán định lượng \SoLieu{gp-sach-missed}/\SoLieu{gp-sach-ngt} ca sót; đo hai biến thể và cái giá về precision & Đạt \\
+YC5 & Đối chứng ngoài miền & Chạy nguyên cấu hình chốt trên \SoLieu{vis-tong-pairs} cặp VisA; $R=\SoLieu{visa-r}$, $P=\SoLieu{visa-p}$ & Đạt; lộ rõ giới hạn precision ngoài miền \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Nhóm còn đặt mục tiêu nội bộ là không quá 0,05 báo động giả trên mỗi ảnh. Không cấu hình nào trong \SoLieu{pd-so-cau-hinh} cấu hình đạt mục tiêu này; mức thấp nhất là \SoLieu{pd-gia-min}. Cấu hình được chọn có \SoLieu{pd-chot-sach-gia} báo động giả trên mỗi ảnh, tương ứng \SoLieu{pd-chot-sach-sodom} vùng trên \SoLieu{ds-cap} ảnh.
+Nhóm còn đặt mục tiêu nội bộ là không quá 0,05 vùng giả trên mỗi ảnh đối với PKU. Không cấu hình nào trong \SoLieu{pd-so-cau-hinh} cấu hình đạt mục tiêu này theo cách đo cũ; mức thấp nhất là \SoLieu{pd-gia-min} vùng giả/ảnh. Với thước đo nhãn chiếu, cấu hình chốt có \SoLieu{gp-sach-fp} vùng giả/ảnh trên ảnh gốc và \SoLieu{gp-nan-fp} trên ảnh làm lệch, tương ứng \SoLieu{gp-sach-npred} hộp dự đoán cho \SoLieu{gp-sach-predhit} hộp khớp nhãn. Mục tiêu 0,05 do đó chưa đạt và được ghi nhận trung thực.
 
 \section{Hạn chế và nguồn sai số}
 \label{sec:han-che}
 
 \begin{itemize}
+  \item \textbf{Kích thước hộp bao chưa khớp nhãn} là hạn chế lớn nhất và đã định lượng: tâm lệch trung vị \SoLieu{gp-lech-tv}~px nhưng IoU trung vị chỉ \SoLieu{gp-iou-tv}, F1@IoU0,5 chỉ \SoLieu{gp-sach-riou50}. Hộp bao chỉ khoanh phần lõi của vết vi sai.
+  \item \textbf{Ngưỡng Otsu toàn cục} là nút thắt của \SoLieu{sot8-nguong}/\SoLieu{gp-sach-missed} ca sót trên PKU (ca \ma|01_spurious_copper_13|) và của nhiều nhãn không chạm vùng phát hiện trên nhóm PCB4 của VisA (\SoLieu{vis-pcb4-nopred}/\SoLieu{vis-pcb4-gt} nhãn). Ngưỡng cục bộ hoặc so sánh với ảnh tham chiếu chuẩn có thể cải thiện nhóm này.
+  \item \textbf{Không có cơ chế lọc theo ngữ cảnh.} Trên VisA, \SoLieu{visa-blob} vùng giả/ảnh cho thấy cần lọc theo cấu trúc đường mạch, linh kiện hoặc mô hình bất thường; phần này nằm ngoài phạm vi đồ án vì đồ án không dùng học máy.
+  \item \textbf{Ảnh mẫu của VisA là một ảnh \emph{Normal} cố định}, chưa đo độ nhạy khi đổi ảnh mẫu; hiệu quả của nhánh dự phòng SIFT mới được kiểm chứng trên một cặp minh họa.
   \item \textbf{Dữ liệu tổng hợp.} Phần lớn ảnh kiểm tra trùng khít ảnh mẫu và có cùng điều kiện sáng. Ảnh chụp thật có bóng, phản quang và biến dạng ống kính, nên kết quả thực tế có thể thấp hơn.
-  \item \textbf{Chưa có tập kiểm tra độc lập.} Tham số phát hiện được chọn trên chính \SoLieu{ds-cap} cặp ảnh dùng để báo cáo, nên F1 của bước phát hiện có thể lạc quan hơn thực tế.
-  \item \textbf{Kiểm định chéo chưa tách bo mạch.} Dữ liệu được chia theo ảnh, trong khi chỉ có \SoLieu{ds-bo} bo mạch. Ảnh của cùng một bo mạch xuất hiện ở cả tập huấn luyện và tập kiểm tra, nên macro F1 \SoLieu{pl6-rf-f1} chưa chứng minh được khả năng áp dụng cho bo mạch mới.
-  \item \textbf{Tiêu chí ghép hộp dễ.} Tiêu chí chạm nhau với dung sai 5~px không phạt hộp bao sai kích thước. Kết quả theo IoU thấp hơn nhiều.
+  \item \textbf{Chưa có tập kiểm tra độc lập.} Tham số phát hiện được chọn trên chính \SoLieu{ds-cap} cặp ảnh dùng để báo cáo (chỉ \SoLieu{ds-bo} bo mạch), nên F1 của bước phát hiện có thể lạc quan hơn thực tế.
+  \item \textbf{Tiêu chí ghép hộp dễ.} Tiêu chí chạm nhau với dung sai 5~px không phạt hộp bao sai kích thước; kết quả theo IoU thấp hơn nhiều. Báo cáo trình bày song song các tiêu chí IoU để không che điểm yếu này.
   \item \textbf{Phép đo thời gian.} Thời gian bị ảnh hưởng bởi các chương trình khác trên máy, chỉ nên dùng để so sánh tương đối.
 \end{itemize}

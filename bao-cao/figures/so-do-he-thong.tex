@@ -3,9 +3,7 @@
   font=\footnotesize, node distance=0.55cm and 0.75cm,
   buoc/.style={draw=bc-chinh,fill=bc-chinh!7,rounded corners=2pt,align=center,text width=4.1cm,minimum height=1.15cm},
   dulieu/.style={draw=gray!70,fill=gray!10,align=center,text width=4.1cm,minimum height=0.8cm},
-  rieng/.style={buoc,draw=bc-phu,fill=bc-phu!8,dashed},
-  noi/.style={-{Latex[length=2mm]},semithick},
-  khung/.style={draw=gray!60,rounded corners=4pt,inner sep=7pt}]
+  noi/.style={-{Latex[length=2mm]},semithick}]
   % Cột 1: căn chỉnh
   \node[dulieu] (vao) {Ảnh mẫu và ảnh kiểm tra};
   \node[buoc,below=of vao] (orb) {Dò đặc trưng ORB,\\ghép cặp có kiểm tra chéo};
@@ -18,19 +16,13 @@
   \node[buoc,right=of kiem] (nguong) {Ngưỡng max(Otsu, 20),\\phép mở $2\times2$};
   \node[buoc,right=of nan] (vung) {Tìm đường bao,\\lọc diện tích $\ge 20$ px};
   \node[dulieu,below=of vung] (ra) {Hộp bao và ảnh cắt của lỗi};
-  % Cột 3: phân loại
-  \node[rieng,right=of nguong] (dt) {Trích 14 đặc trưng};
-  \node[rieng,right=of vung] (rf) {Phân loại bằng\\Random Forest};
-  \node[dulieu,below=of rf,draw=bc-phu,dashed] (nhan) {Tên loại khuyết tật};
 
   \draw[noi] (vao) -- (orb);  \draw[noi] (orb) -- (homo);
   \draw[noi] (homo) -- (kiem); \draw[noi] (kiem) -- (nan);
   \draw[noi] (nan.east) -- ++(0.375,0) |- (clahe.west);
   \draw[noi] (clahe) -- (visai); \draw[noi] (visai) -- (nguong);
   \draw[noi] (nguong) -- (vung); \draw[noi] (vung) -- (ra);
-  \draw[noi,dashed] (vung.east) -- ++(0.375,0) |- (dt.west);
-  \draw[noi,dashed] (dt) -- (rf); \draw[noi,dashed] (rf) -- (nhan);
 
+  \node[above=0.12cm of orb,font=\footnotesize\bfseries] {Căn chỉnh};
   \node[above=0.12cm of clahe,font=\footnotesize\bfseries] {Phát hiện};
-  \node[above=0.12cm of dt,font=\footnotesize\bfseries,text=bc-phu] {Phân loại (đánh giá riêng)};
 \end{tikzpicture}
