@@ -16,17 +16,17 @@ Các lệnh được chạy từ thư mục gốc của mã nguồn, sau khi đ�
 \chapter{Phân công công việc}
 \label{app:phan-cong}
 
-\autoref{tab:phan-cong} tổng hợp phân công theo kế hoạch trong tài liệu của dự án \cite{projectpcb}.
+\autoref{tab:phan-cong} tổng hợp phân công thực hiện của nhóm.
 
 \begin{table}[htbp]
 \caption{Phân công công việc trong nhóm}
 \label{tab:phan-cong}
-\begin{tabularx}{\linewidth}{@{}P{3.6cm}L@{}}
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}L@{}}
 \toprule
 \textbf{Thành viên} & \textbf{Công việc chính} \\ \midrule
-Phùng Nam Anh & Tiền xử lý, căn chỉnh ảnh; khảo sát bộ đặc trưng, số đặc trưng và kernel Gauss \\
-Lương Ngọc Minh & Phát hiện khuyết tật; khảo sát phương pháp chuyển sang ảnh nhị phân; chẩn đoán ca sót \\
-Dương Hữu Hinh & Trực quan hóa, notebook demo, đánh giá kết quả phát hiện \\
+Phùng Nam Anh & Tiền xử lý, căn chỉnh ảnh (\ma|module_preprocess.py|); khảo sát bộ đặc trưng, số đặc trưng, kernel Gauss và kiểm chứng NCC/nhánh dự phòng SIFT (\ma|exp_feature_matching.py|, \ma|exp_max_features.py|, \ma|exp_blur_kernel.py|, \ma|exp_alignment_check.py|, \ma|check_sift_fallback.py|) \\
+Lương Ngọc Minh & Phát hiện khuyết tật và nhị phân hóa (\ma|module_detection.py|); khảo sát chuyển ảnh nhị phân, tham số phát hiện, chẩn đoán 8 ca sót (D2); đo lại phát hiện với nhãn chiếu qua $\mathbf{H}$ (D1) và đối chứng VisA (\ma|exp_rgb2binary.py|, \ma|exp_detection_params.py|, \ma|exp_gt_projection.py|, \ma|exp_domain_scale.py|) \\
+Dương Hữu Hinh & Trực quan hóa, tính chỉ số đánh giá (\ma|module_visualization.py|, \ma|evaluation.py|); bộ notebook demo; dựng manifest và panel minh họa VisA-PCB (\ma|build_visa_manifest.py|, \ma|exp_visa_demo.py|) \\
 Nguyễn Anh Đức & Biên tập báo cáo LaTeX; viết script tổng hợp số liệu và bảng từ CSV (\ma|bao-cao/scripts/tao_so_lieu.py|), đối chiếu số liệu báo cáo với kết quả thực nghiệm \\
 \bottomrule
 \end{tabularx}

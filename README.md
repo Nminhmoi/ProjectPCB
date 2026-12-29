@@ -127,31 +127,42 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 
 #### 1. Nam Anh — Tiền xử lý, Căn chỉnh & Khảo sát Đặc trưng
 * **Trách nhiệm Hệ thống:**
-  * Xây dựng pipeline tiền xử lý ảnh màu trong `module_preprocess.py`: nạp ảnh màu, chuyển sang grayscale rồi áp dụng CLAHE cân bằng sáng (đã đối sánh và loại HSV/Lab — xem báo cáo §3.3).
-  * Hoàn thiện hàm căn chỉnh ảnh màu `align_images()` bằng ma trận Homography và RANSAC.
+  * Xây dựng pipeline tiền xử lý ảnh màu trong `module_preprocess.py`: nạp ảnh màu, chuyển sang grayscale rồi áp dụng CLAHE cân bằng sáng (đã đối sánh với Grayscale, kênh Lab $a^*$, $b^*$).
+  * Hoàn thiện căn chỉnh ảnh bằng ORB + homography/RANSAC, kiểm chứng hình học và NCC (`align_images_robust()`, `binarize_difference()`).
 * **Trách nhiệm Thực nghiệm & Báo cáo:**
-  * Viết script thực nghiệm `exp_feature_matching.py`: Đối sánh định lượng **ORB vs SIFT vs AKAZE** (thời gian, inlier ratio, reprojection error).
-  * Viết script khảo sát `exp_max_features.py`: Chạy từ 500 $\rightarrow$ 10.000 điểm đặc trưng và xuất biểu đồ Pareto tìm điểm tối ưu (chốt 2000).
-  * Viết script khảo sát kích thước Kernel làm mờ Gaussian ($3 \times 3$ vs $5 \times 5$), giải thích toán học về kernel lẻ/chẵn.
+  * Viết `exp_feature_matching.py`: đối sánh định lượng **ORB vs SIFT vs AKAZE** (thời gian, inlier ratio, tái chiếu, sai số góc).
+  * Viết `exp_max_features.py`: khảo sát 500 $\rightarrow$ 10.000 đặc trưng, chốt 2.000.
+  * Viết `exp_blur_kernel.py`: khảo sát kernel Gauss ($1\times1$ đến $7\times7$).
+  * Viết `exp_alignment_check.py` và `check_sift_fallback.py`: kiểm chứng căn chỉnh, ngưỡng NCC và nhánh dự phòng SIFT.
 
 #### 2. Minh — Định vị khuyết tật & Phân tích lỗi
 * **Trách nhiệm Hệ thống:**
-  * Tinh chỉnh `module_detection.py`: Trừ vi sai có dung sai vị trí trên ảnh màu đã xử lý, nhị phân hóa Otsu, Morphology Opening lọc nhiễu, trích xuất Bounding Box chính xác.
+  * Tinh chỉnh `module_detection.py`: trừ vi sai có dung sai vị trí, nhị phân hóa Otsu có mức sàn, phép mở lọc nhiễu, trích xuất hộp bao (`extract_bounding_boxes()`).
   * Bổ sung công cụ đo D1: `evaluation.project_boxes()` và `experiments/exp_gt_projection.py` — chiếu GT qua homography và đo recall/precision theo 4 tiêu chí.
 * **Trách nhiệm Thực nghiệm & Báo cáo:**
-  * Thực nghiệm đối sánh các phương pháp chuyển đổi RGB $\rightarrow$ Binary (Grayscale thô vs HSV/Lab vs CLAHE).
-  * Chẩn đoán lỗi còn sót theo giai đoạn (ngưỡng / opening / min_area), thử trần lý thuyết và đo giá phải trả khi hạ `min_area`.
+  * Viết `exp_rgb2binary.py`: đối sánh Grayscale, kênh $b^*$, kênh $a^*$ và CLAHE.
+  * Viết `exp_detection_params.py`: quét 60 cấu hình phát hiện, chẩn đoán 8 ca sót (D2).
+  * Đo lại phát hiện với nhãn chiếu qua $\mathbf{H}$ trên PKU và đối chứng VisA-PCB không tinh chỉnh (`exp_gt_projection.py`, `exp_domain_scale.py`).
 
-#### 3. Hinh — Tích hợp, Trực quan hóa & Đánh giá Chỉ số
+#### 3. Hinh — Trực quan hóa, Notebook & Đánh giá Chỉ số
 * **Trách nhiệm Hệ thống:**
-  * Xây dựng module trực quan hóa kết quả:
-    * `draw_feature_matches`: Vẽ các đường nối điểm khớp đặc trưng.
-    * `draw_homography_verification`: Xuất ảnh bàn cờ (Checkerboard) và ảnh phủ mờ (Alpha Overlay) để trực quan hóa độ khít sau căn chỉnh.
-    * `draw_results`: Đóng khung chữ nhật đỏ kèm nhãn phân loại khuyết tật.
+  * Xây dựng module trực quan hóa `module_visualization.py`:
+    * `draw_feature_matches`: vẽ các đường nối điểm khớp đặc trưng.
+    * `draw_homography_verification`: xuất ảnh bàn cờ (Checkerboard) và ảnh phủ mờ (Alpha Overlay) kiểm tra độ khít sau căn chỉnh.
+    * `draw_results`: đóng khung hộp bao khuyết tật và thông tin phát hiện.
+  * Xây dựng `evaluation.py`: đọc nhãn Ground Truth, tính **IoU, Precision, Recall, F1**, ghép hộp 1–1 và chiếu nhãn qua homography.
 * **Trách nhiệm Thực nghiệm & Báo cáo:**
-  * Xây dựng module đánh giá định lượng `evaluation.py`: Đọc nhãn Ground Truth (tọa độ file `.txt` của dataset), tính toán các chỉ số: **IoU, Precision, Recall, F1-Score**.
-  * Chạy đánh giá đo đạc trên tập ảnh màu thực tế PKU-Market-PCB.
-  * Quản lý cập nhật số liệu và hình ảnh vào file `PROGRESS_REPORT.md`.
+  * Xây dựng bộ notebook demo trong `experiments/notebooks/` (`pipeline_steps`, `feature_matching`, `rgb2binary`, `detection_params`, `02_error_analysis`, `03_visa_demo`).
+  * Viết `build_visa_manifest.py` và `exp_visa_demo.py`: dựng manifest VisA-PCB và panel minh họa 8 cặp tiêu biểu.
+  * Hỗ trợ cập nhật số liệu, hình ảnh vào báo cáo và `PROGRESS_REPORT.md`.
+
+#### 4. Đức — Báo cáo & Tổng hợp số liệu
+* **Trách nhiệm Hệ thống & Báo cáo:**
+  * Biên tập báo cáo LaTeX trong `bao-cao/` (nội dung các chương, định dạng, tài liệu tham khảo, build `main.pdf`).
+  * Viết `bao-cao/scripts/tao_so_lieu.py`: sinh `data/so-lieu.tex` và các bảng `data/bang-*.tex` từ CSV thực nghiệm.
+* **Trách nhiệm Thực nghiệm & Báo cáo:**
+  * Tổng hợp, đối chiếu số liệu D1, D2, VisA và các bảng khảo sát giữa CSV trong `experiments/` với báo cáo.
+  * Kiểm tra tính nhất quán của ký hiệu, hình vẽ, bảng và trích dẫn trước khi nộp.
 
 ---
 
