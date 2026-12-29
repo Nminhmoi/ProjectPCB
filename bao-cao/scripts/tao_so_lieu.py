@@ -120,6 +120,26 @@ def du_lieu(repo):
     ghi_bang("du-lieu", bang)
 
 
+def du_lieu_visa(repo, exp):
+    rows = doc(repo / "data/VisA/visA_gt_stats.csv")
+    pp = [r for r in doc(exp / "visa/domain_scale_per_pair_VisA.csv") if r["min_area"] == "20"]
+    bang = []
+    for sub in ("pcb1", "pcb2", "pcb3", "pcb4"):
+        d = [r for r in rows if r["subset"] == sub]
+        prs = [r for r in pp if r["class_name"] == sub]
+        n_pair, n_gt = len(d), sum(int(r["n_objects"]) for r in d)
+        fail = sum(r["align_ok"] in ("0", "False") for r in prs)
+        for kh, v in (("cap", n_pair), ("gt", n_gt), ("fail", fail)):
+            ghi_so(f"vds-{sub}-{kh}", v)
+        bang.append([sub.upper(), so(n_pair), so(n_gt), so(fail)])
+    n_pair, n_gt = len(rows), sum(int(r["n_objects"]) for r in rows)
+    fail = sum(r["align_ok"] in ("0", "False") for r in pp)
+    for kh, v in (("cap", n_pair), ("gt", n_gt), ("fail", fail)):
+        ghi_so(f"vds-tong-{kh}", v)
+    bang.append([r"\midrule \textbf{Tổng}", so(n_pair), so(n_gt), so(fail)])
+    ghi_bang("visa-du-lieu", bang)
+
+
 def chuyen_xam(exp):
     ten = {"gray_otsu": "Ảnh xám", "lab_b_otsu": "Kênh $b^*$", "lab_a_otsu": "Kênh $a^*$", "clahe_otsu": "Xám + CLAHE"}
     khoa = {"gray_otsu": "xam", "lab_b_otsu": "b", "lab_a_otsu": "a", "clahe_otsu": "clahe"}
@@ -477,6 +497,7 @@ def main():
     exp = repo / "experiments"
     DATA.mkdir(exist_ok=True)
     du_lieu(repo)
+    du_lieu_visa(repo, exp)
     for phan in (chuyen_xam, bo_do, max_features, kernel_gauss, phat_hien):
         phan(exp)
     ghi_file("so-lieu.tex", [rf"\DatSoLieu{{{k}}}{{{v}}}" for k, v in so_lieu.items()])

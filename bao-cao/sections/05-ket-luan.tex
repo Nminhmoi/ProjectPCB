@@ -8,4 +8,14 @@
   \item Kiểm chứng ngoài miền trên VisA-PCB: cùng cấu hình chốt, không tinh chỉnh, recall còn \SoLieu{visa-r} nhưng precision giảm còn \SoLieu{visa-p}; phương pháp chuyển được ở mức phát hiện nhưng không chuyển được ở mức phân biệt. Kết quả cho thấy ngưỡng và điểm làm việc phải đổi theo miền ảnh.
 \end{itemize}
 
+\noindent\textbf{Bài học kinh nghiệm.} Quá trình thực nghiệm để lại bốn bài học có thể dùng cho các bài toán kiểm tra ngoại quan bằng xử lý ảnh cổ điển:
+\begin{enumerate}
+  \item \emph{Tách sai số căn chỉnh khỏi sai số phát hiện.} Khi nhãn chưa được chiếu qua homography, cặp ảnh bị lệch sẵn bị tính là phát hiện trượt dù thuật toán không sai; chiếu nhãn về cùng hệ tọa độ giúp đánh giá đúng năng lực của từng khối.
+  \item \emph{Mỗi tham số cần đi kèm phép đo đánh đổi.} Giảm ngưỡng sàn, giảm kích thước phép mở hay hạ diện tích tối thiểu đều tăng recall nhưng đồng thời tăng báo động giả; chỉ số trên toàn bộ dữ liệu mới cho biết điểm làm việc có phù hợp hay không.
+  \item \emph{Chẩn đoán theo từng ca hiệu quả hơn quét tham số mù quáng.} Việc đo giá trị vi sai lớn nhất, ngưỡng Otsu và diện tích vùng liên thông của từng ca sót chỉ ra ngay hai nguyên nhân khác nhau và hai cách xử lý khác nhau, thay vì tiếp tục hạ tham số toàn cục.
+  \item \emph{Kiểm chứng ngoài miền phải báo cáo cả điểm yếu.} Trên VisA-PCB, cùng một quy trình vẫn giữ được recall nhưng precision sụp mạnh; ghi nhận trung thực giới hạn này quan trọng hơn việc chọn tham số riêng cho từng bộ dữ liệu.
+\end{enumerate}
+
 \noindent\textbf{Hạn chế.} Hộp bao chỉ khoanh phần lõi của lỗi nên IoU thấp (trung vị \SoLieu{gp-iou-tv}, $F_1$@IoU$0{,}5$ chỉ \SoLieu{gp-sach-riou50}). Hệ thống không lọc được báo động giả theo ngữ cảnh, thể hiện rõ nhất trên VisA với \SoLieu{visa-blob} vùng giả/ảnh. Ngưỡng Otsu toàn cục bỏ sót một phần lỗi có vi sai nhỏ. Ảnh mẫu của VisA cố định nên một số cặp không vượt kiểm chứng NCC. Kết quả mới được kiểm chứng trên dữ liệu tổng hợp của \SoLieu{ds-bo} bo mạch, chưa có tập kiểm tra độc lập.
+
+Tóm lại, trong phạm vi đồ án môn học, các kết quả trên cho thấy quy trình đề xuất là khả thi và có thể tái lập hoàn toàn từ mã nguồn cùng các file CSV thực nghiệm; để dùng trong dây chuyền kiểm tra thực tế cần bổ sung ảnh chụp thật đa dạng điều kiện sáng, góc chụp và một tập kiểm tra độc lập.

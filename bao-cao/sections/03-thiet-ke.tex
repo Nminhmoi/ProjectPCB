@@ -43,6 +43,19 @@ Bộ dữ liệu có hai đặc điểm ảnh hưởng đến cách đánh giá.
 
 \paragraph{Đối chứng ngoài miền VisA-PCB.} Để đo giới hạn của phương pháp khi rời khỏi miền bare PCB, nhóm dùng thêm VisA-PCB (ECCV 2022, giấy phép CC BY 4.0). Bộ này gồm \SoLieu{vis-tong-pairs} cặp ảnh thuộc 4 nhóm \ma|pcb1|--\ma|pcb4| (mỗi nhóm 100 ảnh lỗi), với \SoLieu{vis-tong-gt} vùng nhãn. Ảnh là bo mạch thật \emph{có linh kiện} (transistor, tụ, chip), nền có cấu trúc và được chụp ở nhiều tư thế. Adapter \ma|build_visa_manifest.py| chọn một ảnh \emph{Normal} làm ảnh mẫu, chuyển mặt nạ pixel sang hộp bao và sinh manifest đúng định dạng PKU nên không phải sửa mã pipeline. VisA chỉ đóng vai trò đối chứng ngoài miền: cấu hình giữ nguyên như trên PKU, không tinh chỉnh tham số trên VisA, và mọi chỉ tiêu chính của đồ án vẫn tính trên PKU.
 
+Thành phần từng bộ con của VisA-PCB được tóm tắt ở \autoref{tab:visa-du-lieu}. Bốn bộ con có số cặp bằng nhau nhưng phân bố nhãn không đều: PCB4 có nhiều vùng nhãn nhất (\SoLieu{vds-pcb4-gt}) còn PCB3 có ít nhất (\SoLieu{vds-pcb3-gt}). Toàn bộ \SoLieu{vds-tong-fail} cặp không vượt qua kiểm chứng căn chỉnh đều thuộc PCB1, nên bộ này cũng là phần khó nhất khi đo recall theo nhãn chiếu qua $\mathbf{H}$.
+
+\begin{table}[htbp]
+\caption{Thành phần bộ đối chứng VisA-PCB theo từng bộ con}
+\label{tab:visa-du-lieu}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Bộ con} & \textbf{Số cặp ảnh} & \textbf{Số vùng nhãn} & \textbf{Cặp căn chỉnh thất bại} \\ \midrule
+\DongBang{visa-du-lieu}
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Kiến trúc hệ thống}
 
 Quy trình xử lý được thể hiện ở \autoref{fig:so-do}, gồm hai khối nối tiếp: căn chỉnh và phát hiện. Với mỗi cặp ảnh, chương trình trả về danh sách hộp bao, ảnh cắt tương ứng, ảnh kết quả có khung khoanh vùng và thống kê căn chỉnh.
