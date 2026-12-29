@@ -153,11 +153,13 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
   * Xây dựng `evaluation.py`: đọc nhãn Ground Truth, tính **IoU, Precision, Recall, F1**, ghép hộp 1–1 và chiếu nhãn qua homography.
 * **Trách nhiệm Thực nghiệm & Báo cáo:**
   * Xây dựng bộ notebook demo trong `experiments/notebooks/` (`pipeline_steps`, `feature_matching`, `rgb2binary`, `detection_params`, `02_error_analysis`, `03_visa_demo`).
-  * Viết `build_visa_manifest.py` và `exp_visa_demo.py`: dựng manifest VisA-PCB và panel minh họa 8 cặp tiêu biểu.
+  * Viết `exp_visa_demo.py`: dựng panel minh họa 8 cặp tiêu biểu trên manifest VisA-PCB.
   * Hỗ trợ cập nhật số liệu, hình ảnh vào báo cáo và `PROGRESS_REPORT.md`.
 
-#### 4. Đức — Báo cáo & Tổng hợp số liệu
+#### 4. Đức — Dữ liệu, Báo cáo & Tổng hợp số liệu
 * **Trách nhiệm Hệ thống & Báo cáo:**
+  * Cài đặt, kiểm tra dữ liệu PKU-Market-PCB và VisA-PCB trong `data/`.
+  * Dựng manifest cặp ảnh bằng `experiments/build_pairs.py` (693 cặp PKU) và `experiments/build_visa_manifest.py` (400 cặp VisA-PCB).
   * Biên tập báo cáo LaTeX trong `bao-cao/` (nội dung các chương, định dạng, tài liệu tham khảo, build `main.pdf`).
   * Viết `bao-cao/scripts/tao_so_lieu.py`: sinh `data/so-lieu.tex` và các bảng `data/bang-*.tex` từ CSV thực nghiệm.
 * **Trách nhiệm Thực nghiệm & Báo cáo:**
