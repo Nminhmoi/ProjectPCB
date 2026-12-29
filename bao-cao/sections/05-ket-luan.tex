@@ -1,4 +1,4 @@
-\ChuongKhongSo{Kết luận và hướng phát triển}
+\ChuongKhongSo{Kết luận}
 
 \noindent\textbf{Kết quả đạt được.} So với mục đích đặt ra ở phần Mở đầu, đồ án đã đạt được các kết quả sau:
 \begin{itemize}
@@ -9,11 +9,3 @@
 \end{itemize}
 
 \noindent\textbf{Hạn chế.} Hộp bao chỉ khoanh phần lõi của lỗi nên IoU thấp (trung vị \SoLieu{gp-iou-tv}, $F_1$@IoU$0{,}5$ chỉ \SoLieu{gp-sach-riou50}). Hệ thống không lọc được báo động giả theo ngữ cảnh, thể hiện rõ nhất trên VisA với \SoLieu{visa-blob} vùng giả/ảnh. Ngưỡng Otsu toàn cục bỏ sót một phần lỗi có vi sai nhỏ. Ảnh mẫu của VisA cố định nên một số cặp không vượt kiểm chứng NCC. Kết quả mới được kiểm chứng trên dữ liệu tổng hợp của \SoLieu{ds-bo} bo mạch, chưa có tập kiểm tra độc lập.
-
-\noindent\textbf{Hướng phát triển.} Các việc nên làm tiếp, xếp theo thứ tự ưu tiên:
-\begin{enumerate}
-  \item Gộp các vùng vi sai bị tách rời và nới hộp bao theo thống kê nhãn trên tập huấn luyện để hộp bao sát với nhãn hơn.
-  \item Thay ngưỡng Otsu toàn cục bằng ngưỡng cục bộ (adaptive/Sauvola) hoặc so sánh với ảnh tham chiếu chuẩn để cứu ca vi sai nhỏ như \ma|01_spurious_copper_13| và nhóm nhãn không có vùng dự đoán trên PCB4.
-  \item Thiết kế cơ chế lọc theo ngữ cảnh cấu trúc (đường mạch, linh kiện) mà không cần học máy, hoặc chỉ bật nhánh dự phòng SIFT khi NCC thấp và đánh giá trên nhiều ảnh mẫu hơn.
-  \item Thu thập ảnh chụp thật với nhiều điều kiện sáng, góc chụp và nhiều mẫu bo mạch để kiểm tra độ bền của hệ thống và tách tập kiểm tra độc lập.
-\end{enumerate}
