@@ -20,6 +20,7 @@ In kèm bảng tóm tắt và giá trị được đề xuất theo tiêu chí p
 from __future__ import annotations
 
 import argparse
+import csv
 import statistics
 import sys
 from pathlib import Path
@@ -34,7 +35,28 @@ for p in (str(PROJECT_ROOT), str(EXP_DIR)):
         sys.path.insert(0, p)
 
 import exp_max_features as emf  # noqa: E402
-from report_tables import load_rows  # noqa: E402
+
+
+def _convert(value):
+    v = value.strip()
+    if v == "":
+        return float("nan")
+    if v.lower() in ("true", "false"):
+        return v.lower() == "true"
+    try:
+        return int(v)
+    except ValueError:
+        pass
+    try:
+        return float(v)
+    except ValueError:
+        return v
+
+
+def load_rows(path: Path, keep_text=()):
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        return [{k: (v if k in keep_text else _convert(v)) for k, v in raw.items()}
+                for raw in csv.DictReader(handle)]
 
 
 def parse_args(argv=None) -> argparse.Namespace:

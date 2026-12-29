@@ -1,14 +1,14 @@
 """
 P0.1 — Chốt ngưỡng kiểm chứng căn chỉnh bằng điểm ảnh (NCC).
 
-    Vấn đề (EXPERIMENT_REVIEW.md, mục 4 P0.1): có cặp có corner error tới 47 px
+    Vấn đề (báo cáo cuối, mục 4 P0.1): có cặp có corner error tới 47 px
     vẫn lọt qua mọi kiểm tra hình học (inliers, inlier ratio, reprojection, det),
     vì các kiểm tra đó chỉ nhìn tập inlier của chính RANSAC. module_preprocess
     giờ tính thêm NCC giữa template và ảnh test đã nắn (độ phân giải thấp, có
     mask vùng hợp lệ) và từ chối khi NCC < DEFAULT_MIN_NCC; main.py khi đó có thể
     thử detector dự phòng nếu được bật bằng --fallback (mặc định: không).
 
-    Lưu ý (CODE_REVIEW.md mục 2.2): 3 cặp từng bị coi là "ngoại lai" (06_spur_08,
+    Lưu ý (báo cáo cuối mục 2.2): 3 cặp từng bị coi là "ngoại lai" (06_spur_08,
     04_spurious_copper_11, 06_spurious_copper_04) thực ra chỉ bị DỊCH CHUYỂN SẴN
     giữa template và test. corner_error ở đây đã bù dịch chuyển đó bằng H_pre nên
     không còn báo sai.
@@ -114,7 +114,7 @@ def evaluate_pair(pair: Dict[str, object], args: argparse.Namespace) -> Dict[str
         test_in, mask, H_true_inv = test, None, np.eye(3)
 
     # Mốc so sánh bù dịch chuyển CÓ SẴN giữa template và test (một số cặp PKU
-    # lệch 7/28/47 px, xem CODE_REVIEW.md mục 2.2). Không có bước này, H đúng
+    # lệch 7/28/47 px, xem báo cáo cuối mục 2.2). Không có bước này, H đúng
     # vẫn bị chấm là "căn chỉnh lỗi".
     H_pre = estimate_content_homography(template, test)
 
@@ -419,7 +419,7 @@ def main(argv=None) -> None:
               "hãy chạy đủ 693 cặp. Lưu ý: 3 cặp từng bị coi là ngoại lai "
               "(06_spur_08, 04_spurious_copper_11, 06_spurious_copper_04) đã được xác định "
               "là dịch chuyển có sẵn giữa template và test, không phải căn chỉnh sai "
-              "(CODE_REVIEW.md mục 2.2).")
+              "(báo cáo cuối mục 2.2).")
 
     out = args.output_dir
     write_csv(rows, out / "alignment_check.csv")

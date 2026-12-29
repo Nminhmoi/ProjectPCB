@@ -8,7 +8,7 @@ Tiện ích đánh giá dùng chung cho các script thực nghiệm.
 - Nắn lệch giả lập bằng homography đã biết + sai số góc so với phép biến đổi thật.
 
 Mọi script nên dùng chung các hàm này để số liệu giữa các thí nghiệm so được
-với nhau (EXPERIMENT_REVIEW.md, P1.2 và P2.2).
+với nhau (báo cáo cuối, P1.2 và P2.2).
 """
 
 from __future__ import annotations
@@ -198,7 +198,7 @@ def estimate_content_homography(template: np.ndarray, test: np.ndarray,
     """Ước lượng H nội dung (test -> template) trên ảnh test CHƯA nắn lệch.
 
     Dùng làm mốc cho `corner_error` để loại ảnh hưởng của dịch chuyển có sẵn
-    giữa template và test (xem CODE_REVIEW.md mục 2.2). Nếu H ước lượng lệch
+    giữa template và test (xem báo cáo cuối mục 2.2). Nếu H ước lượng lệch
     quá `refine_if_px` so với identity (dấu hiệu cặp bị lệch sẵn), chạy lại
     bằng `refine_detector` cho chính xác — chi phí chỉ tăng ở vài cặp.
     """

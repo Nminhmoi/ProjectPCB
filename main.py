@@ -121,7 +121,7 @@ def process_pair(pair: dict, detector: str = DEFAULT_DETECTOR,
 
     # 3. Trừ vi sai rồi nhị phân hoá Otsu + khử nhiễu.
     #    Mask vùng hợp lệ: sau warp, mép ảnh còn dải đen; nếu để nguyên,
-    #    dải này kéo Otsu lên và xoá mất lỗi mảnh (CODE_REVIEW.md mục 2.3).
+    #    dải này kéo Otsu lên và xoá mất lỗi mảnh (báo cáo cuối mục 2.3).
     valid_mask = None
     if align_stats.get("success") and align_stats.get("H") is not None:
         valid_mask = warp_valid_mask(

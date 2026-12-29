@@ -205,7 +205,7 @@ def evaluate_pair(
     test_mask = None
     if kind == "original" and args.synthetic_warp:
         # Mốc so sánh = H nội dung của cặp (bù dịch chuyển có sẵn giữa template
-        # và test) ghép với phép nắn lệch giả lập (CODE_REVIEW.md mục 2.2).
+        # và test) ghép với phép nắn lệch giả lập (báo cáo cuối mục 2.2).
         H_pre = estimate_content_homography(template, test,
                                             max_features=args.max_features)
         seed = zlib.crc32(f"{pair['pair_id']}:{args.seed}".encode())

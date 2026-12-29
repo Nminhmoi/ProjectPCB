@@ -1,6 +1,6 @@
 # D2 — Phân tích 8 ca sót còn lại (PKU, 693 cặp)
 
-Số liệu cho §4.3 và §4.4 của `PROGRESS_REPORT.md`. Tất cả đo trên **8 cặp chứa 8 GT
+Số liệu cho Chương 3 (phân tích lỗi còn sót) của báo cáo cuối. Tất cả đo trên **8 cặp chứa 8 GT
 bị sót** ở cấu hình chốt `floor20_open2_single_area20` (điều kiện clean và resample),
 dùng `experiments/exp_detection_params.py`.
 

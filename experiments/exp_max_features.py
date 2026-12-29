@@ -193,7 +193,7 @@ def evaluate_pair(pair: Dict[str, object], values: List[int],
     h, w = test.shape[:2]
 
     seed = zlib.crc32(f"{pair['pair_id']}:{args.seed}".encode())
-    # Mốc so sánh: bù dịch chuyển có sẵn giữa template và test (CODE_REVIEW.md 2.2)
+    # Mốc so sánh: bù dịch chuyển có sẵn giữa template và test (báo cáo cuối 2.2)
     H_pre = estimate_content_homography(template, test)
     H_true = random_homography(w, h, np.random.default_rng(seed),
                                args.warp_angle, args.warp_shift, args.warp_scale)
@@ -374,7 +374,7 @@ def print_summary(summary: List[Dict[str, object]], recommended: Optional[int]) 
         n5 = min(int(s["pairs_over_5px"]) for s in summary)
         print(f"[CẢNH BÁO] Có cặp lệch tới {worst:.1f} px; ít nhất {n5} cặp lệch > 5 px ở MỌI mức "
               "-> không phải thiếu feature. Với CSV cũ (trước khi corner_error dùng H_pre) đây là "
-              "các cặp ảnh test lệch sẵn so với template (CODE_REVIEW.md §2.2), H vẫn đúng.")
+              "các cặp ảnh test lệch sẵn so với template (báo cáo cuối §2.2), H vẫn đúng.")
 
 
 def plot_study(summary: List[Dict[str, object]], output_path: Path,
@@ -548,7 +548,7 @@ def main(argv=None) -> List[Dict[str, object]]:
     print(f"\nCSV chỉ số     : {csv_path}")
     print(f"CSV tổng hợp   : {output_dir / 'max_features_summary.csv'}")
     print(f"Biểu đồ        : {chart_path}")
-    print("\nGợi ý: dùng biểu đồ để điền Mục 2.2 của PROGRESS_REPORT.md (max_features_study.png).")
+    print("\nGợi ý: dùng biểu đồ để điền Mục 2.2 của báo cáo cuối (max_features_study.png).")
     return summary
 
 

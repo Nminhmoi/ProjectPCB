@@ -16,6 +16,6 @@
 - Trên 693 cặp (`experiments/summary.csv`): SIFT căn chính xác hơn (corner trung vị 0.035 so với 0.280 px) nhưng chậm 6.4 lần (1485 so với 233 ms) và F1 chỉ hơn +0.0029 vì bước trừ vi sai đã chừa dung sai ±2 px.
 
 **Kết luận — khi nào bật `--fallback SIFT`:**
-- **Không bật mặc định**: trên PKU, ORB luôn cho NCC ≥ 0.995 (CODE_REVIEW.md §2.1), nhánh dự phòng không bao giờ chạy với ngưỡng 0.90; ép chạy thì tốn thêm thời gian mà kết quả phát hiện không đổi.
+- **Không bật mặc định**: trên PKU, ORB luôn cho NCC ≥ 0.995, nhánh dự phòng không bao giờ chạy với ngưỡng 0.90; ép chạy thì tốn thêm thời gian mà kết quả phát hiện không đổi.
 - **Nên bật** khi ORB thực sự hỏng: căn chỉnh thất bại hình học, hoặc NCC < 0.90 — ảnh camera thật ít chi tiết (vùng phủ sơn lớn), mờ, lệch sáng mạnh, hoặc biến dạng lớn. Khi đó SIFT chỉ chạy cho số ít cặp bị từ chối nên chi phí trung bình nhỏ.
 - **Chế độ độ chính xác cao (offline)**: dùng thẳng `--detector SIFT` thay vì dự phòng, nếu cần sai số căn chỉnh < 0.1 px và chấp nhận ~1.5 s/cặp.

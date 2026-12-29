@@ -666,7 +666,7 @@ def main(argv=None) -> None:
         plot_visual(visual, kernels, visual_path)
         print(f"Ảnh so sánh    : {visual_path}")
     print(f"Biểu đồ        : {chart_path}")
-    print("\nGợi ý: dùng bảng và biểu đồ để điền Mục 2.4 của PROGRESS_REPORT.md (blur_comparison.png).")
+    print("\nGợi ý: dùng bảng và biểu đồ để điền Mục 2.4 của báo cáo cuối (blur_comparison.png).")
 
 
 if __name__ == "__main__":

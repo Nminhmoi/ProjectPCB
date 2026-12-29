@@ -77,7 +77,7 @@ Pipeline xử lý ảnh màu end-to-end gồm chuỗi các bước tuần tự:
 
 ## 4. KẾ HOẠCH THỰC NGHIỆM ĐỐI SÁNH & CƠ SỞ KHOA HỌC (BENCHMARKING)
 
-> **Đã chạy full 693 cặp:** xem bảng số liệu, nhận xét và roadmap tối ưu tại [`EXPERIMENT_REVIEW.md`](EXPERIMENT_REVIEW.md).
+> **Đã chạy full 693 cặp:** xem kết quả trong báo cáo cuối (`bao-cao/build/main.pdf`) và các file CSV trong `experiments/`.
 
 Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo vệ các quyết định kỹ thuật:
 
@@ -115,7 +115,7 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 * **Cách đo:** chiếu GT test $\rightarrow$ template qua $H$ (và $H \cdot H_{true}$ khi resample), lấy bbox bao trục; đo song song 4 tiêu chí: chạm 5 px (cách cũ), tâm blob trong GT, IoU $\ge 0{,}1$, IoU $\ge 0{,}5$.
 * **Kết quả (693 cặp):** recall chạm 5 px tăng 0,99627 $\rightarrow$ **0,99729** (clean) và 0,99492 $\rightarrow$ **0,99594** (resample); cả 3 GT thu hồi đều ở `06_spur_08` — chứng minh một phần "4% sót" là lỗi đo.
 * **8 GT còn sót (0,27%):** 7 ca do `min_area = 20` lớn hơn đốm thật (4–17 px) — tối ưu được bằng tham số; 1 ca do vi sai lớn nhất đúng bằng ngưỡng Otsu — giới hạn của nhị phân hóa toàn cục.
-* **Bằng chứng:** `experiments/gt_projection_per_gt.csv`, `experiments/gt_projection_summary.csv`, `experiments/exp_gt_projection.py`; chi tiết trong `PROGRESS_REPORT.md` §4.
+* **Bằng chứng:** `experiments/gt_projection_per_gt.csv`, `experiments/gt_projection_summary.csv`, `experiments/exp_gt_projection.py`; chi tiết trong báo cáo cuối (Chương 3).
 
 ---
 
@@ -154,7 +154,7 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 * **Trách nhiệm Thực nghiệm & Báo cáo:**
   * Xây dựng bộ notebook demo trong `experiments/notebooks/` (`pipeline_steps`, `feature_matching`, `rgb2binary`, `detection_params`, `02_error_analysis`, `03_visa_demo`).
   * Viết `exp_visa_demo.py`: dựng panel minh họa 8 cặp tiêu biểu trên manifest VisA-PCB.
-  * Hỗ trợ cập nhật số liệu, hình ảnh vào báo cáo và `PROGRESS_REPORT.md`.
+  * Hỗ trợ cập nhật số liệu, hình ảnh vào báo cáo cuối.
 
 #### 4. Đức — Dữ liệu, Báo cáo & Tổng hợp số liệu
 * **Trách nhiệm Hệ thống & Báo cáo:**
@@ -172,10 +172,10 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 
 | Giai đoạn & Thời gian | Công việc cần hoàn thành | Phụ trách | Sản phẩm đầu ra (Deliverables) |
 | :--- | :--- | :---: | :--- |
-| **Giai đoạn 1: Nền tảng & Thực nghiệm cốt lõi**<br>*(Thứ 2 - Thứ 3: 09/11 - 10/11)* | - Đưa ảnh màu PKU-Market-PCB vào thư mục `data/`.<br>- Viết script benchmark **ORB vs SIFT vs AKAZE**.<br>- Khảo sát tham số **`max_features`** (500 $\rightarrow$ 10.000).<br>- Thử nghiệm kernel Gaussian Blur ($3 \times 3$ vs $5 \times 5$).<br>- Thử nghiệm chuyển RGB $\rightarrow$ Binary (Grayscale vs HSV vs CLAHE). | **Nam Anh**<br>**Minh** | - Script `exp_feature_matching.py` + Bảng số liệu.<br>- Biểu đồ `max_features_study.png` trong `experiments/charts/`.<br>- Điền kết quả vào Mục 2.1, 2.2, 2.4 của `PROGRESS_REPORT.md`. |
-| **Giai đoạn 2: Trực quan hóa & Bóc tách đốm lỗi**<br>*(Thứ 4 - Thứ 6: 11/11 - 13/11)* | - Hoàn thiện hàm vẽ đường match và ảnh bàn cờ Checkerboard.<br>- Căn chỉnh Homography trơn tru trên ảnh màu PKU-Market-PCB.<br>- Bóc tách và cắt các đốm lỗi lưu vào thư mục `crops/`. | **Hinh**<br>**Nam Anh**<br>**Minh** | - Ảnh `feature_matches.jpg` & `checkerboard_alignment.jpg`.<br>- Thư mục `crops/` chứa các đốm lỗi đã cắt.<br>- Cập nhật Mục 2.3 của `PROGRESS_REPORT.md`. |
+| **Giai đoạn 1: Nền tảng & Thực nghiệm cốt lõi**<br>*(Thứ 2 - Thứ 3: 09/11 - 10/11)* | - Đưa ảnh màu PKU-Market-PCB vào thư mục `data/`.<br>- Viết script benchmark **ORB vs SIFT vs AKAZE**.<br>- Khảo sát tham số **`max_features`** (500 $\rightarrow$ 10.000).<br>- Thử nghiệm kernel Gaussian Blur ($3 \times 3$ vs $5 \times 5$).<br>- Thử nghiệm chuyển RGB $\rightarrow$ Binary (Grayscale vs HSV vs CLAHE). | **Nam Anh**<br>**Minh** | - Script `exp_feature_matching.py` + Bảng số liệu.<br>- Biểu đồ `max_features_study.png` trong `experiments/charts/`.<br>- Điền kết quả vào Mục 2.1, 2.2, 2.4 của báo cáo cuối. |
+| **Giai đoạn 2: Trực quan hóa & Bóc tách đốm lỗi**<br>*(Thứ 4 - Thứ 6: 11/11 - 13/11)* | - Hoàn thiện hàm vẽ đường match và ảnh bàn cờ Checkerboard.<br>- Căn chỉnh Homography trơn tru trên ảnh màu PKU-Market-PCB.<br>- Bóc tách và cắt các đốm lỗi lưu vào thư mục `crops/`. | **Hinh**<br>**Nam Anh**<br>**Minh** | - Ảnh `feature_matches.jpg` & `checkerboard_alignment.jpg`.<br>- Thư mục `crops/` chứa các đốm lỗi đã cắt.<br>- Cập nhật Mục 2.3 của báo cáo cuối. |
 | **Giai đoạn 3: Đánh giá định lượng & Phân tích lỗi**<br>*(Thứ 7 - Thứ 3: 14/11 - 17/11)* | - Viết script `evaluation.py` đọc Ground Truth và tính IoU, Precision, Recall, F1-Score.<br>- Chạy đánh giá trên 693 cặp; chẩn đoán 8 ca sót theo giai đoạn. | **Minh**<br>**Hinh** | - Bảng IoU/Precision/Recall/F1 và biểu đồ so sánh.<br>- Danh sách 8 ca sót kèm nguyên nhân (D2). |
-| **Giai đoạn 4: Tổng duyệt & Chuẩn bị thông**<br>*(Thứ 4: 18/11)* | - Rà soát toàn bộ file `PROGRESS_REPORT.md` (đảm bảo đầy đủ số liệu, ảnh biểu đồ, minh chứng trực quan).<br>- Test chạy luồng `main.py` và các notebook demo trên máy không phát sinh lỗi ngoại lệ. | **Cả nhóm** | - Báo cáo `PROGRESS_REPORT.md` hoàn thiện 100%.<br>- Hệ thống sẵn sàng chạy demo trực tiếp trước mặt Thầy. |
+| **Giai đoạn 4: Tổng duyệt & Chuẩn bị thông**<br>*(Thứ 4: 18/11)* | - Rà soát toàn bộ báo cáo cuối (đảm bảo đầy đủ số liệu, ảnh biểu đồ, minh chứng trực quan).<br>- Test chạy luồng `main.py` và các notebook demo trên máy không phát sinh lỗi ngoại lệ. | **Cả nhóm** | - Báo cáo cuối hoàn thiện 100%.<br>- Hệ thống sẵn sàng chạy demo trực tiếp trước mặt Thầy. |
 
 > **Sau 18/11:** D1 — đo lại recall với GT chiếu qua $H$ (đã xong: 0,99729 clean / 0,99594 resample); D2 — phân tích 8 ca sót (7 do `min_area`, 1 do ngưỡng Otsu); VisA-PCB — đánh giá trên bộ dữ liệu khó hơn (đã xong: R 0,908 / P 0,023, xem §5 báo cáo); B-lite — nới/gộp bbox để tăng F1@IoU (sau bảo vệ); tổng duyệt và bảo vệ.
 
@@ -186,10 +186,6 @@ Nhóm xây dựng các kịch bản thực nghiệm định lượng để bảo
 ```text
 ProjectPCB/
 ├── README.md                   # Tài liệu tổng quan, kiến trúc và phân công nhiệm vụ
-├── PROGRESS_REPORT.md          # Báo cáo tiến độ: số liệu thực nghiệm + phân tích lỗi
-├── CODE_REVIEW.md              # Review code và kiểm chứng số liệu
-├── EXPERIMENT_REVIEW.md        # Tổng hợp 693 cặp + roadmap tối ưu
-├── NUMBERS_AUDIT.md            # Kiểm toán số liệu (đối chiếu báo cáo)
 ├── requirements.txt            # opencv-python, numpy, matplotlib + notebook deps
 ├── main.py                     # Luồng chạy kiểm tra hoàn chỉnh từ đầu đến cuối (CLI)
 ├── module_preprocess.py        # Tiền xử lý ảnh màu, CLAHE, ORB + Homography

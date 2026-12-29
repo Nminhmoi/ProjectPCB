@@ -2,7 +2,7 @@
 Việc #8 — Kiểm nhánh dự phòng SIFT của align_images_robust trên vài cặp ảnh.
 
 Câu hỏi cần trả lời cho báo cáo: KHI NÀO nên bật `--fallback SIFT`?
-    Mặc định hiện tại (CODE_REVIEW.md §6.4): DEFAULT_MIN_NCC = 0.90 chỉ là chốt chặn
+    Mặc định hiện tại (báo cáo cuối §6.4): DEFAULT_MIN_NCC = 0.90 chỉ là chốt chặn
     thảm hoạ, DEFAULT_FALLBACKS = () (không dùng SIFT).
 
 Với mỗi cặp, script:
@@ -282,7 +282,7 @@ def main(argv=None) -> int:
     lines += [
         "",
         "**Kết luận — khi nào bật `--fallback SIFT`:**",
-        f"- **Không bật mặc định**: trên PKU, ORB luôn cho NCC ≥ 0.995 (CODE_REVIEW.md §2.1), nhánh dự "
+        f"- **Không bật mặc định**: trên PKU, ORB luôn cho NCC ≥ 0.995 (báo cáo cuối §2.1), nhánh dự "
         f"phòng không bao giờ chạy với ngưỡng {DEFAULT_MIN_NCC:.2f}; ép chạy thì tốn thêm thời gian mà {effect}.",
         "- **Nên bật** khi ORB thực sự hỏng: căn chỉnh thất bại hình học, hoặc NCC < 0.90 — ảnh camera "
         "thật ít chi tiết (vùng phủ sơn lớn), mờ, lệch sáng mạnh, hoặc biến dạng lớn. Khi đó SIFT chỉ chạy "

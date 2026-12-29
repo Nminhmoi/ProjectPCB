@@ -510,7 +510,7 @@ def main() -> None:
     if not args.no_visual:
         print(f"Ảnh so sánh    : {visual_chart}")
     print(
-        "\nGợi ý: dùng bảng CSV để điền Mục 3 của PROGRESS_REPORT.md, "
+        "\nGợi ý: dùng bảng CSV để điền Mục 3 của báo cáo cuối, "
         "kết luận phương pháp nào có eta / edge_retention / illum_iou cao "
         "nhưng thời gian chấp nhận được."
     )

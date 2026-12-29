@@ -1,7 +1,7 @@
 """
 P0.3 + P1.1 + P1.2 — Dò tham số bước nhị phân hóa và đo F1 chặt hơn bằng IoU.
 
-    Bối cảnh (EXPERIMENT_REVIEW.md): F1 ~0.97 đã bão hòa ở bước căn chỉnh; lỗi
+    Bối cảnh (báo cáo cuối): F1 ~0.97 đã bão hòa ở bước căn chỉnh; lỗi
     còn lại nằm ở bước trừ vi sai -> nhị phân hóa:
       - 3 cặp bỏ sót dù căn chỉnh tốt: 01_spur_04, 04_spurious_copper_05, 01_mouse_bite_19
       - Spur / Spurious_copper có recall thấp nhất (~0.92)
@@ -49,7 +49,7 @@ Chạy full 693 cặp (~1.5–3 giờ; 693 × 2 điều kiện × 49 cấu hình
 
     Ghi chú: cả hai điều kiện đều dùng mask "vùng hợp lệ" (pixel thật sau warp, erode
     VALID_ERODE px) đưa vào bước TÍNH NGƯỠNG, không phải mask sau khi nhị phân hóa.
-    Lý do: dải biên đen do warp chi phối Otsu và xóa mất lỗi mảnh (CODE_REVIEW.md 2.3).
+    Lý do: dải biên đen do warp chi phối Otsu và xóa mất lỗi mảnh (báo cáo cuối 2.3).
 
 Đầu ra:
     experiments/detection_params_summary.csv   (mỗi điều kiện x cấu hình)
@@ -289,7 +289,7 @@ def summarize(rows: List[Dict[str, object]]) -> List[Dict[str, object]]:
 
 def pick_best(summary: List[Dict[str, object]], conditions: Sequence[str]) -> Optional[str]:
     """Cấu hình tốt nhất: precision KHÔNG giảm so với gốc ở mọi điều kiện, rồi tối đa
-    F1 trung bình qua các điều kiện (nguyên tắc ở mục 6 EXPERIMENT_REVIEW.md)."""
+    F1 trung bình qua các điều kiện (nguyên tắc ở mục 6 báo cáo cuối)."""
     by_cfg: Dict[str, Dict[str, Dict[str, object]]] = defaultdict(dict)
     for s in summary:
         by_cfg[s["config"]][s["condition"]] = s

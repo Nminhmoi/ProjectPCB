@@ -3,7 +3,7 @@
 Van de: cac script do hien tai so bbox phat hien (toa do template, sau warp)
 voi nhan GT (toa do anh test) ma khong chieu GT qua H. Voi 690 cap trung khit
 thi khong sao, nhung 3 cap lech san 7/28/47 px lam phat hien dung bi cham la
-"truot" (NUMBERS_AUDIT.md muc 3).
+"truot" (báo cáo cuối muc 3).
 
 Script nay:
 1. Chay pipeline voi dung DEFAULT_* (dung exp_detection_params.prepare/detect).

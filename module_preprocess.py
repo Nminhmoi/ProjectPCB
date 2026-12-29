@@ -444,7 +444,7 @@ def align_images_robust(
     4. Khong co H nao -> raise AlignmentError.
 
     NCC la chot chan tham hoa (mac dinh 0.90), khong dung de tinh chinh: tren
-    693 cap PKU NCC min 0.9950. Xem CODE_REVIEW.md muc 2.1.
+    693 cap PKU NCC min 0.9950. Xem báo cáo cuối muc 2.1.
 
     stats bo sung: verified, fallback_used, attempts (danh sach ket qua tung lan),
     time_all_attempts_ms.
@@ -636,7 +636,7 @@ def binarize_difference(
                       Otsu chi lay mau TRONG vung nay, va moi pixel ngoai vung
                       bi dat 0 truoc khi loc nhieu. Bat buoc khi anh test da bi
                       warp (xoay/dich), neu khong dai bien den se day nguong
-                      Otsu len va xoa mat loi manh (CODE_REVIEW.md muc 2.3).
+                      Otsu len va xoa mat loi manh (báo cáo cuối muc 2.3).
     trace           : dict tuy chon de notebook/bao cao lay so lieu trung gian.
                       Khi truyen vao, dien cac khoa: otsu_value, threshold_value,
                       binary, after_border, after_open. Mac dinh None => khong copy.

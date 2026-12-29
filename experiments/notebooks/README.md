@@ -31,7 +31,7 @@ Trước khi chụp ảnh báo cáo: **Kernel → Restart & Run All** để outp
 2. **Chỉ đọc dữ liệu**: không ghi đè `data/`, `labels/`, `results/`, `crops/` hay CSV chính thức.
    Hình vẽ ghi ra `%TEMP%/pcb_notebook_charts/`.
 3. **Số chính thức lấy từ CSV**, không lấy từ output cell — notebook chạy demo trên vài cặp,
-   còn bảng trong `PROGRESS_REPORT.md` lấy từ lần chạy đủ 693 cặp.
+   còn bảng trong báo cáo cuối lấy từ lần chạy đủ 693 cặp.
 4. **Xoá output trước khi commit**:
 
 ```powershell
