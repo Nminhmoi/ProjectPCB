@@ -295,9 +295,8 @@ Kiểm chứng: chạy 4 cặp (48 cấu hình, `--checkpoint-every 1`), kill sa
 | Checkpoint sau khi xong | Đã tự xóa |
 | Exit code | 0 |
 
-### 6.7. Việc tiếp theo (chưa làm)
+### 6.7. Trạng thái cuối
 
-- **Chạy full 693 cặp với `--resume`** rồi chốt `DEFAULT_*` (việc #4). Lệnh:
-  `& .\.venv\Scripts\python.exe -u experiments\exp_detection_params.py --output-dir experiments --resume`
-- Bổ sung cột F1@IoU vào bảng báo cáo chính (`PROGRESS_REPORT.md`).
+- Đã chạy đủ 693 cặp, chốt `DEFAULT_*` (`floor20_open2`) và đưa F1@IoU vào báo cáo cuối (`bao-cao/`).
+- Các việc tiếp theo được ghi nhận trong phần Hạn chế của báo cáo; không còn mục treo trong mã nguồn.
 

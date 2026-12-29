@@ -5,11 +5,8 @@ tools/
 docs/
 
 # Dataset
-# Bộ dữ liệu nhỏ (PCBData) được commit để main.py chạy được trên máy mới.
-# Dataset lớn khác đặt trong data/ sẽ không bị commit.
+# Chỉ commit manifest + nhãn + bảng thống kê; ảnh gốc đặt trong data/ không commit.
 data/*
-!data/PCBData/
-!data/PCBData/**
 # PKU-Market-PCB: commit manifest + labels, không commit ảnh gốc (~1.9 GB).
 !data/PKU-Market-PCB/
 data/PKU-Market-PCB/raw/
@@ -24,6 +21,7 @@ data/VisA/pcb*/
 __pycache__/
 *.py[cod]
 *.egg-info/
+.pytest_cache/
 .venv/
 venv/
 
@@ -36,9 +34,6 @@ experiments/inspect/
 experiments/alignment_check*.csv
 experiments/charts/detection_params.png
 experiments/detection_params_state.pkl
-
-# Model RF xuat ra tu exp_classify.py (sinh lai duoc; phan hoc may da dong bang)
-model_classifier.rtrees.xml
 
 # ===== IDE / OS =====
 .vscode/

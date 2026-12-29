@@ -198,8 +198,12 @@ ProjectPCB/
 ├── evaluation.py               # IoU, precision/recall/F1, chiếu GT qua H
 ├── dataset_utils.py            # Đọc manifest và nhãn Ground Truth
 ├── data/
-│   └── PKU-Market-PCB/         # Dataset chính (ảnh gốc trong raw/, không commit)
+│   ├── PKU-Market-PCB/         # Dataset chính (ảnh gốc trong raw/, không commit)
+│   └── VisA/                   # Đối chứng ngoài miền (ảnh gốc không commit)
+├── bao-cao/                    # Báo cáo LaTeX, số liệu sinh từ CSV, main.pdf
 ├── experiments/
+│   ├── build_pairs.py          # Dựng manifest cặp ảnh PKU
+│   ├── build_visa_manifest.py  # Dựng manifest cặp ảnh VisA-PCB
 │   ├── exp_feature_matching.py # Đối sánh ORB vs SIFT vs AKAZE
 │   ├── exp_max_features.py     # Khảo sát max_features (500 -> 10000)
 │   ├── exp_blur_kernel.py      # Khảo sát kernel blur 1/3/5/7
@@ -208,6 +212,8 @@ ProjectPCB/
 │   ├── exp_gt_projection.py    # D1: recall với GT chiếu qua H
 │   ├── exp_domain_scale.py     # Quét min_area theo miền (PKU vs VisA)
 │   ├── exp_visa_demo.py        # Panel trực quan pipeline trên VisA-PCB
+│   ├── check_sift_fallback.py  # Kiểm chứng nhánh dự phòng SIFT
+│   ├── verify_defaults.py      # Kiểm chứng cấu hình chốt
 │   ├── visa_demo/              # Ảnh panel VisA + selection.csv (sinh bởi exp_visa_demo.py)
 │   ├── notebooks/              # Notebook trình bày từng bước (kèm README)
 │   └── charts/                 # Biểu đồ sinh tự động phục vụ báo cáo
